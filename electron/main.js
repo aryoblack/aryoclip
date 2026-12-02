@@ -1,7 +1,8 @@
-// Klipku - proses utama Electron.
+// AryoClip (by Aryo Coding) - proses utama Electron.
+// Based on Klipku by creative273 (MIT).
 // Menjalankan backend Python (embeddable / standalone) di 127.0.0.1 dengan port acak + token acak,
 // mendukung update cepat (hot-patch ui/ + backend/ tanpa installer ulang) dengan rollback otomatis.
-const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog, session } = require('electron');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const net = require('net');
@@ -40,8 +41,24 @@ function engineDir() {
     : path.join(__dirname, '..', 'engine');
 }
 
+function dataRoot() {
+  const nextDir = path.join(app.getPath('appData'), 'AryoClip');
+  const legacyDir = path.join(app.getPath('appData'), 'Klipku');
+  if (!fs.existsSync(nextDir) && fs.existsSync(legacyDir)) {
+    fs.mkdirSync(nextDir, { recursive: true });
+    for (const f of ['klipku.db', 'cookies.txt', 'watermark.png', 'bgm.mp3']) {
+      const src = path.join(legacyDir, f);
+      const dst = path.join(nextDir, f === 'klipku.db' ? 'aryoclip.db' : f);
+      if (fs.existsSync(src) && !fs.existsSync(dst)) {
+        try { fs.copyFileSync(src, dst); } catch { /* abaikan */ }
+      }
+    }
+  }
+  return nextDir;
+}
+
 function patchRoot() {
-  return path.join(app.getPath('appData'), 'Klipku', 'patch');
+  return path.join(dataRoot(), 'patch');
 }
 
 function clearPatchPointer() {
@@ -122,8 +139,8 @@ async function startBackend(patch = null) {
 
   const port = await freePort();
   const token = crypto.randomBytes(24).toString('hex');
-  const dataDir = path.join(app.getPath('appData'), 'Klipku');
-  const outDir = path.join(app.getPath('videos'), 'Klipku');
+  const dataDir = dataRoot();
+  const outDir = path.join(app.getPath('videos'), 'AryoClip');
   fs.mkdirSync(dataDir, { recursive: true });
 
   activePatchDir = patch ? patch.dir : null;
@@ -133,6 +150,11 @@ async function startBackend(patch = null) {
     windowsHide: true,
     env: {
       ...process.env,
+      ARYOCLIP_TOKEN: token,
+      ARYOCLIP_ENGINE: eng,
+      ARYOCLIP_DATA: dataDir,
+      ARYOCLIP_OUTPUT: outDir,
+      ARYOCLIP_SHELL_VERSION: SHELL_VERSION,
       KLIPKU_TOKEN: token,
       KLIPKU_ENGINE: eng,
       KLIPKU_DATA: dataDir,
@@ -179,10 +201,10 @@ function createWindow(patch = null) {
     ? path.join(patch.dir, 'ui', 'assets', 'icon-64.png')
     : path.join(__dirname, '..', 'ui', 'assets', 'icon-64.png');
   const win = new BrowserWindow({
-    width: 1100,
-    height: 760,
-    title: 'Klipku',
-    backgroundColor: '#070b12',
+    width: 1140,
+    height: 780,
+    title: 'AryoClip — AI-Powered Video Clipping Studio',
+    backgroundColor: '#090f0f',
     icon: iconFile,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -192,15 +214,34 @@ function createWindow(patch = null) {
   });
   mainWin = win;
   win.setMenuBarVisibility(false);
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file://')) event.preventDefault();
+  });
   win.loadFile(uiFile);
 }
 
+const BLOCKED_OPEN_EXTS = new Set(['.exe', '.bat', '.cmd', '.ps1', '.vbs', '.js', '.jse', '.wsf', '.msi', '.com', '.scr', '.sh', '.app']);
+
 ipcMain.handle('backend:info', () => backendInfo);
 ipcMain.handle('backend:log', () => lastLog.join(''));
-ipcMain.handle('shell:openPath', (_e, p) => shell.openPath(p));
-ipcMain.handle('shell:showItem', (_e, p) => shell.showItemInFolder(p));
+ipcMain.handle('shell:openPath', (_e, p) => {
+  const target = path.resolve(String(p || ''));
+  if (!target || !fs.existsSync(target) || !fs.statSync(target).isDirectory()) {
+    throw new Error('Hanya folder hasil yang valid yang dapat dibuka.');
+  }
+  return shell.openPath(target);
+});
+ipcMain.handle('shell:showItem', (_e, p) => {
+  const target = path.resolve(String(p || ''));
+  const ext = path.extname(target).toLowerCase();
+  if (!target || !fs.existsSync(target) || BLOCKED_OPEN_EXTS.has(ext)) {
+    throw new Error('Path file tidak diizinkan.');
+  }
+  return shell.showItemInFolder(target);
+});
 ipcMain.handle('shell:openExternal', (_e, url) => {
-  if (/^https:\/\//.test(url)) return shell.openExternal(url);
+  if (/^https:\/\//.test(String(url || ''))) return shell.openExternal(url);
 });
 ipcMain.handle('dialog:pickVideo', async () => {
   const r = await dialog.showOpenDialog({
@@ -216,9 +257,16 @@ ipcMain.handle('dialog:pickImage', async () => {
   });
   return r.canceled ? null : r.filePaths[0];
 });
+ipcMain.handle('dialog:pickAudio', async () => {
+  const r = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: 'Audio', extensions: ['mp3', 'wav', 'm4a', 'aac', 'ogg'] }],
+  });
+  return r.canceled ? null : r.filePaths[0];
+});
 ipcMain.handle('app:relaunch', () => { stopBackend(); app.relaunch(); app.exit(0); });
 ipcMain.handle('app:installUpdate', (_e, installerPath) => {
-  const updatesDir = path.resolve(path.join(app.getPath('appData'), 'Klipku', 'updates'));
+  const updatesDir = path.resolve(path.join(dataRoot(), 'updates'));
   const target = path.resolve(String(installerPath || ''));
   const rel = path.relative(updatesDir, target);
   const isWin = process.platform === 'win32';
@@ -250,6 +298,7 @@ if (!gotLock) {
   app.quit();
 } else {
   app.whenReady().then(async () => {
+    session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
     const patch = resolveActivePatch();
     try {
       await startBackend(patch);

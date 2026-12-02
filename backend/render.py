@@ -7,14 +7,24 @@ import os
 import re
 from pathlib import Path
 
+import hwaccel
 import tracking
 from captions import build_ass
-from config import FFMPEG, FONTS
+from config import DATA, FFMPEG, FONTS
+from proc import Cancelled
 
 SIZES = {
     "916": {"720p": (720, 1280), "1080p": (1080, 1920), "2k": (1440, 2560), "4k": (2160, 3840)},
     "square": {"720p": (720, 720), "1080p": (1080, 1080), "2k": (1440, 1440), "4k": (2160, 2160)},
     "landscape": {"720p": (1280, 720), "1080p": (1920, 1080), "2k": (2560, 1440), "4k": (3840, 2160)},
+}
+
+SOCIAL_PRESETS = {
+    "tiktok": {"label": "TikTok", "format": "face916", "resolution": "1080p", "aspect": "9:16", "width": 1080, "height": 1920, "max_duration_s": 180},
+    "reels": {"label": "Instagram Reels", "format": "face916", "resolution": "1080p", "aspect": "9:16", "width": 1080, "height": 1920, "max_duration_s": 90},
+    "shorts": {"label": "YouTube Shorts", "format": "face916", "resolution": "1080p", "aspect": "9:16", "width": 1080, "height": 1920, "max_duration_s": 60},
+    "youtube": {"label": "YouTube Landscape", "format": "landscape", "resolution": "1080p", "aspect": "16:9", "width": 1920, "height": 1080, "max_duration_s": None},
+    "custom": {"label": "Custom Resolution", "format": "landscape", "resolution": "1080p", "aspect": "custom", "width": 1080, "height": 1920, "max_duration_s": None},
 }
 
 
@@ -25,6 +35,52 @@ def even(x):
 def out_size(fmt, resolution):
     key = "square" if fmt == "square" else "landscape" if fmt == "landscape" else "916"
     return SIZES[key].get(resolution, SIZES[key]["1080p"])
+
+
+def resolve_social_preset(preset_id: str, custom_w: int | None = None, custom_h: int | None = None) -> dict:
+    """Resolve preset media sosial atau resolusi kustom menjadi dimensi genap yang valid."""
+    key = (preset_id or "tiktok").strip().lower()
+    if key == "custom":
+        w = max(240, min(3840, even(custom_w or 1080)))
+        h = max(240, min(3840, even(custom_h or 1920)))
+        fmt = "square" if w == h else ("landscape" if w > h else "face916")
+        return {**SOCIAL_PRESETS["custom"], "id": "custom", "width": w, "height": h, "format": fmt}
+    preset = SOCIAL_PRESETS.get(key)
+    if not preset:
+        raise ValueError(f"Preset sosial tidak dikenal: {preset_id}")
+    return {**preset, "id": key}
+
+
+def trim_silence_segments(
+    segments: list[tuple[float, float]],
+    silences: list[tuple[float, float]],
+    pad_s: float = 0.15,
+    min_seg_s: float = 0.4,
+) -> list[tuple[float, float]]:
+    """Potong jeda hening dari daftar segmen dengan padding agar transisi tetap natural."""
+    pad = max(0.0, float(pad_s))
+    result: list[tuple[float, float]] = []
+    for seg_s, seg_e in segments:
+        if seg_e <= seg_s:
+            continue
+        cur = [(float(seg_s), float(seg_e))]
+        for sil_s, sil_e in silences:
+            cut_s = float(sil_s) + pad
+            cut_e = float(sil_e) - pad
+            if cut_e <= cut_s:
+                continue
+            nxt: list[tuple[float, float]] = []
+            for a, b in cur:
+                if cut_e <= a or cut_s >= b:
+                    nxt.append((a, b))
+                else:
+                    if cut_s - a >= min_seg_s:
+                        nxt.append((a, cut_s))
+                    if b - cut_e >= min_seg_s:
+                        nxt.append((cut_e, b))
+            cur = nxt
+        result.extend(cur)
+    return result
 
 
 def ff_path(p: Path) -> str:
@@ -55,9 +111,24 @@ def center_crop(src_w, src_h, ratio):
     return w, h, even((src_w - w) / 2), even((src_h - h) / 2)
 
 
-def _crop(box, W, H):
+def _pan_expr(pan):
+    """Bangun ekspresi piecewise-linear posisi X untuk filter crop FFmpeg."""
+    expr = str(int(pan[-1]["x"]))
+    for a, b in reversed(list(zip(pan, pan[1:]))):
+        dt = max(0.05, b["t"] - a["t"])
+        dx = b["x"] - a["x"]
+        if dx == 0:
+            seg_e = str(int(a["x"]))
+        else:
+            seg_e = f"{int(a['x'])}+({dx:.2f})*(t-{a['t']:.3f})/{dt:.3f}"
+        expr = f"if(lt(t,{b['t']:.3f}),{seg_e},{expr})"
+    return f"'{expr}'"
+
+
+def _crop(box, W, H, pan=None):
     w, h, x, y = box
-    return f"crop={w}:{h}:{x}:{y},scale={W}:{H}:flags=lanczos,setsar=1"
+    x_arg = _pan_expr(pan) if pan and len(pan) >= 2 else str(x)
+    return f"crop={w}:{h}:{x_arg}:{y},scale={W}:{H}:flags=lanczos,setsar=1"
 
 
 def _layout_filter(seg, W, H, tag):
@@ -72,7 +143,7 @@ def _layout_filter(seg, W, H, tag):
         ]
         return (f"split=2[{tag}a][{tag}b];[{tag}a]{filters[0]}[{tag}ta];"
                 f"[{tag}b]{filters[1]}[{tag}tb];[{tag}ta][{tag}tb]vstack=inputs=2")
-    return _crop(seg["boxes"][0], W, H)
+    return _crop(seg["boxes"][0], W, H, pan=seg.get("pan"))
 
 
 def _fit_filter(w, h, y=0.5, color="#000000"):
@@ -413,10 +484,40 @@ def render_clip(src: Path, src_w, src_h, clip: dict, words, out_path: Path, work
         wm_idx = 1
 
     graph, extra_inputs = overlay_graph(graph, wm_idx, clip, words, W, H, work, style, watermark, cap_pos, segs)
+    st = _render_settings()
+    if st.get("audio_normalize", True) and dur >= 2.0:
+        norm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"
+        if audio_map == "[aout]":
+            graph = graph.replace("[aout];", f"[aout_raw];[aout_raw]{norm}[aout];", 1)
+        else:
+            graph += f";[{audio_map}]{norm}[aout]"
+            audio_map = "[aout]"
+
+    bgm = st.get("bgm") or {}
+    bgm_file = DATA / "bgm.mp3"
+    if bgm.get("enabled") and bgm_file.is_file():
+        bgm_idx = wm_idx + (1 if "-i" in extra_inputs else 0)
+        extra_inputs = [*extra_inputs, "-stream_loop", "-1", "-i", str(bgm_file)]
+        vol = max(0.02, min(0.80, float(bgm.get("volume", 0.18))))
+        voice_in = audio_map.strip("[]")
+        if bgm.get("ducking", True):
+            graph += (
+                f";[{voice_in}]asplit=2[va][vsc];"
+                f"[{bgm_idx}:a:0]volume={vol:.2f}[bgv];"
+                f"[bgv][vsc]sidechaincompress=threshold=0.03:ratio=8:attack=25:release=300[bgd];"
+                f"[va][bgd]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[afinal]"
+            )
+        else:
+            graph += (
+                f";[{bgm_idx}:a:0]volume={vol:.2f}[bgv];"
+                f"[{voice_in}][bgv]amix=inputs=2:duration=first:dropout_transition=2:normalize=0[afinal]"
+            )
+        audio_map = "[afinal]"
 
     tmp = out_path.with_name(out_path.stem + ".part.mp4")
     try:
-        _encode(job, input_args, dur, graph, audio_map, tmp, work, extra_inputs, on_progress)
+        _encode(job, input_args, dur, graph, audio_map, tmp, work, extra_inputs, on_progress,
+                encoder_mode=st.get("video_encoder", "auto"))
     except BaseException:
         tmp.unlink(missing_ok=True)  # batal / gagal: jangan tinggalkan file setengah jadi
         raise
@@ -461,10 +562,28 @@ def render_preview(src, src_w, src_h, clip, words, timestamp, work, job, style, 
     return out.read_bytes()
 
 
-def _encode(job, input_args, dur, graph, audio_map, tmp, work, extra_inputs=(), on_progress=None):
-    job.run([
+def _render_settings() -> dict:
+    try:
+        import db
+        return db.get_settings()
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _encode(job, input_args, dur, graph, audio_map, tmp, work, extra_inputs=(), on_progress=None, encoder_mode="auto"):
+    enc_id, enc_args = hwaccel.encoder_args(encoder_mode)
+    base_cmd = [
         FFMPEG, "-hide_banner", "-nostats", "-progress", "pipe:1", "-y", *input_args, *extra_inputs,
         "-filter_complex", graph, "-map", "[v]", "-map", audio_map, "-shortest",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", tmp,
-    ], cwd=work, on_progress=on_progress, total_s=dur)
+    ]
+    audio_args = ["-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", tmp]
+    try:
+        job.run([*base_cmd, *enc_args, *audio_args], cwd=work, on_progress=on_progress, total_s=dur)
+    except Cancelled:
+        raise
+    except Exception:
+        if enc_id == "cpu":
+            raise
+        tmp.unlink(missing_ok=True)
+        _, cpu_args = hwaccel.encoder_args("cpu")
+        job.run([*base_cmd, *cpu_args, *audio_args], cwd=work, on_progress=on_progress, total_s=dur)

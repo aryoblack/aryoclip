@@ -6,15 +6,24 @@ import keyring
 
 from config import WEB
 
-SERVICE = "Klipku"
+SERVICE = "AryoClip"
+LEGACY_SERVICE = "Klipku"
 _web_keys = {}
 
 
 def get(provider: str):
     if WEB:
-        return _web_keys.get(provider) or os.environ.get(f"KLIPKU_{provider.upper()}_API_KEY")
+        p = provider.upper()
+        return (
+            _web_keys.get(provider)
+            or os.environ.get(f"ARYOCLIP_{p}_API_KEY")
+            or os.environ.get(f"KLIPKU_{p}_API_KEY")
+        )
     try:
-        return keyring.get_password(SERVICE, provider)
+        val = keyring.get_password(SERVICE, provider)
+        if val:
+            return val
+        return keyring.get_password(LEGACY_SERVICE, provider)
     except Exception:  # noqa: BLE001
         return None
 

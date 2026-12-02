@@ -1,7 +1,7 @@
-"""Cek & unduh pembaruan aplikasi Klipku langsung dari GitHub Releases.
+"""Cek & unduh pembaruan aplikasi AryoClip langsung dari GitHub Releases.
 
 Mendukung dua mode otomatis:
-1. Update Cepat (mode='patch'): mengunduh Klipku-Patch-<versi>.zip (~150 KB berisi backend + UI),
+1. Update Cepat (mode='patch'): mengunduh AryoClip-Patch-<versi>.zip (~150 KB berisi backend + UI),
    memverifikasi SHA256, mengekstrak ke DATA/patch/<versi>, lalu cukup restart aplikasi (tanpa installer).
 2. Installer Penuh (mode='installer'): fallback otomatis bila mesin inti (Electron/Python/FFmpeg)
    perlu diperbarui atau rilis tidak menyediakan paket patch.
@@ -67,7 +67,7 @@ def _arch_markers() -> tuple[str, ...]:
 def _pick_installer(named: list[tuple[dict, str]]) -> dict | None:
     exts = _platform_exts()
     markers = _arch_markers()
-    non_patch = [(a, n) for a, n in named if not n.startswith("klipku-patch")]
+    non_patch = [(a, n) for a, n in named if not n.startswith(("aryoclip-patch", "klipku-patch"))]
     for ext in exts:
         found = next((a for a, n in non_patch if n.endswith(ext) and all(m in n for m in markers)), None)
         if found:
@@ -80,7 +80,7 @@ def _pick_installer(named: list[tuple[dict, str]]) -> dict | None:
 
 
 def _pick_patch(named: list[tuple[dict, str]]) -> dict | None:
-    return next((a for a, n in named if n.startswith("klipku-patch") and n.endswith(".zip")), None)
+    return next((a for a, n in named if n.startswith(("aryoclip-patch", "klipku-patch")) and n.endswith(".zip")), None)
 
 
 def _safe_url(asset: dict | None) -> str | None:
@@ -91,7 +91,7 @@ def _safe_url(asset: dict | None) -> str | None:
 def check(current_version: str) -> dict:
     """Cek versi terbaru & aset patch/installer + SHA256SUMS dari GitHub Releases."""
     releases_url = f"https://github.com/{GITHUB_REPO}/releases"
-    headers = {"Accept": "application/vnd.github+json", "User-Agent": f"Klipku/{current_version}"}
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": f"AryoClip/{current_version}"}
     r = httpx.get(
         f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest",
         headers=headers, timeout=15, follow_redirects=True,
@@ -184,7 +184,7 @@ def cancel():
 def start_download(current_version: str) -> dict:
     info = check(current_version)
     if not info.get("has_update"):
-        raise RuntimeError(f"Klipku sudah versi terbaru (v{current_version}).")
+        raise RuntimeError(f"AryoClip sudah versi terbaru (v{current_version}).")
     if not info.get("asset_url") or not info.get("asset_name"):
         raise RuntimeError("Paket pembaruan belum tersedia di rilis ini. Coba beberapa menit lagi.")
 
@@ -357,7 +357,7 @@ def _download_installer(asset_name: str, asset_url: str, asset_size: int, info: 
 
 
 def _download_worker(info: dict, current_version: str):
-    headers = {"User-Agent": f"Klipku/{current_version}"}
+    headers = {"User-Agent": f"AryoClip/{current_version}"}
     mode = info.get("update_mode") or "installer"
     patch_tmp = PATCH_DIR / "download.zip.part"
     try:

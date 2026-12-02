@@ -145,7 +145,7 @@ def translate_clip_words(
     """
     if target_lang not in TARGET_LANGUAGES:
         raise RuntimeError(f"Bahasa terjemahan tidak dikenal: {target_lang}")
-    if not key:
+    if not key and not PROVIDERS[provider].get("key_optional"):
         raise RuntimeError(f"API key {PROVIDERS[provider]['label']} belum diisi. Buka Pengaturan.")
     picked = _extract_clip_words(words, segments)
     if not picked:

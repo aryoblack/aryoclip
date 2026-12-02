@@ -95,10 +95,7 @@ class PreviewTrackingTests(unittest.TestCase):
         self.headers = {"X-Klipku-Token": config.TOKEN}
 
     def tearDown(self):
-        c = getattr(db._local, "conn", None)
-        if c is not None:
-            c.close()
-            db._local.conn = None
+        db.close_all()
         db.DATA, db.DB_PATH = self.old_data, self.old_db
         if self.old_conn is not None:
             db._local.conn = self.old_conn

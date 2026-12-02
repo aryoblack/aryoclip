@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const { runInNewContext } = require('node:vm');
-const app = readFileSync(require.resolve('../ui/app.js'), 'utf8');
+const app = readFileSync(require.resolve('../ui/js/editor.js'), 'utf8');
 
 function player() {
   const state = { curSeg: 0, segments: [{s: 4, e: 8}, {s: 23, e: 28}], timeline: [

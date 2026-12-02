@@ -116,9 +116,15 @@ for entry in "${fonts[@]}"; do
   cp "$out" "$engine/fonts/$name"
 done
 fetch 'https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/OFL.txt' "$engine/fonts/OFL-Poppins.txt"
+fetch 'https://raw.githubusercontent.com/google/fonts/main/ofl/anton/OFL.txt' "$engine/fonts/OFL-Anton.txt"
+fetch 'https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/OFL.txt' "$engine/fonts/OFL-BebasNeue.txt"
+fetch 'https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/OFL.txt' "$engine/fonts/OFL-ArchivoBlack.txt"
 
-# 7. kode backend.
+# 7. kode backend (termasuk subpaket routers/).
 cp "$root"/backend/*.py "$root"/backend/*.sql "$engine/backend/"
+if [[ -d "$root/backend/routers" ]]; then
+  cp -R "$root/backend/routers" "$engine/backend/routers"
+fi
 
 # 8. uji import dengan interpreter yang akan dibundel.
 "$py" -c "import fastapi, uvicorn, yt_dlp, cv2, keyring, numpy, faster_whisper, ctranslate2; print('imports ok', cv2.__version__, yt_dlp.version.__version__)"

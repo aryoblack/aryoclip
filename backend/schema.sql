@@ -64,6 +64,7 @@ CREATE TABLE caption_styles (
   box             INTEGER NOT NULL DEFAULT 0 CHECK (box IN (0,1)),
   words_per_line  INTEGER NOT NULL DEFAULT 0, -- 0 = auto
   position_y      REAL NOT NULL DEFAULT 0.70 CHECK (position_y BETWEEN 0 AND 1),
+  animation       TEXT NOT NULL DEFAULT 'none' CHECK (animation IN ('none','pop','bounce')),
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
 );
@@ -82,6 +83,7 @@ CREATE TABLE clips (
   heat_score    INTEGER NOT NULL DEFAULT 0 CHECK (heat_score BETWEEN 0 AND 100),
   reason        TEXT,                 -- alasan AI memilih momen ini
   hook_title    TEXT NOT NULL,
+  social_caption TEXT NOT NULL DEFAULT '',
   format        TEXT NOT NULL DEFAULT 'face916'
     CHECK (format IN ('face916','blurbg916','square','landscape','gaming916')),
   face_tracking INTEGER NOT NULL DEFAULT 1 CHECK (face_tracking IN (0,1)),

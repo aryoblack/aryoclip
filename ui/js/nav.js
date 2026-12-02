@@ -1,0 +1,47 @@
+import { $, S, api, hooks, overallPct } from './core.js';
+
+export function show(view) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === `view-${view}`));
+  const navKey = view === 'session' || view === 'editor' ? 'history' : view;
+  document.querySelectorAll('.nav').forEach((n) => {
+    const on = n.dataset.view === navKey;
+    n.classList.toggle('on', on);
+    if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
+  });
+  if (view !== 'session' && view !== 'editor' && S.es) { S.es.close(); S.es = null; }
+  if (view !== 'editor') { const v = $('ed-video'); if (v) v.pause(); }
+  if (view === 'dashboard') hooks.loadDashboard?.();
+  if (view === 'queue') hooks.loadQueue?.();
+  if (view === 'history') hooks.loadHistory?.();
+  if (view === 'settings') hooks.loadSettings?.();
+  if (view === 'create') hooks.refreshRunNote?.();
+  document.querySelector('main').scrollTop = 0;
+}
+
+let activeTimer = null;
+export async function pollActive() {
+  clearTimeout(activeTimer);
+  let res = {};
+  try { res = await api('/active'); } catch { /* abaikan */ }
+  const a = res.session || null;
+  const box = $('active-job');
+  box.classList.toggle('hidden', !a);
+  S.ACTIVE_ID = a ? a.id : null;
+  if (a) {
+    const pct = a.id === S.current && S.RUN.stage
+      ? Math.floor(overallPct(S.RUN.stage, S.RUN.pct))
+      : Math.floor(overallPct(a.stage, a.pct));
+    $('aj-pct').textContent = `${pct}%`;
+    $('aj-bar').style.width = `${pct}%`;
+    $('aj-title').textContent = a.title || a.source_url || 'Video';
+    const lbl = box.querySelector('.aj-label');
+    if (lbl) lbl.textContent = res.queued_count > 1 ? `Antrean (${res.queued_count})` : 'Sedang diproses';
+    box.onclick = () => hooks.openSession?.(a.id);
+    activeTimer = setTimeout(pollActive, 1000);
+  }
+}
+
+document.querySelectorAll('.nav').forEach((n) => n.addEventListener('click', () => show(n.dataset.view)));
+
+hooks.show = show;
+hooks.pollActive = pollActive;

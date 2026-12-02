@@ -6,10 +6,8 @@ Hasil semua jendela digabung, dibuang yang tumpang tindih, diambil N teratas.
 import json
 import math
 import re
-import time
 
-import httpx
-
+from ai_providers import AuthError, get_provider
 from config import PROVIDERS
 from proc import Cancelled
 
@@ -19,6 +17,7 @@ PROVIDER_WINDOW_WORDS = {
     "gemini": 18000,     # konteks 1M token: video 1-2 jam cukup 1-2 request (hemat kuota & konteks utuh)
     "groq": 1800,        # jaga batas TPM tier gratis Groq
     "openrouter": 2400,  # aman untuk beragam model gratis di OpenRouter
+    "custom": 2400,      # aman untuk LLM lokal (Ollama / LM Studio)
 }
 
 SYSTEM = """Kamu editor video pendek (TikTok, Reels, Shorts) yang sangat paham apa yang bikin orang berhenti scroll.
@@ -38,9 +37,10 @@ Skor 0-100:
 
 peak: nomor baris di dalam klip yang paling klimaks, paling heboh/lucu, atau paling viral (akan dipakai untuk potongan teaser 5 detik di awal).
 Judul hook: bahasa yang sama dengan transkrip, maksimal 60 karakter, gaya AIDA (menarik perhatian dan bikin penasaran), tanpa hashtag, tanpa emoji, tanpa clickbait palsu.
+social_caption: caption singkat siap upload ke TikTok/Reels/Shorts (1-2 kalimat memancing interaksi + 3-5 hashtag relevan, bahasa sama dengan transkrip).
 
 Balas HANYA JSON dengan bentuk:
-{"clips":[{"start":<nomor baris awal>,"end":<nomor baris akhir>,"peak":<nomor baris klimaks>,"hook":<0-100>,"flow":<0-100>,"value":<0-100>,"title":"...","reason":"<1 kalimat alasan>"}]}"""
+{"clips":[{"start":<nomor baris awal>,"end":<nomor baris akhir>,"peak":<nomor baris klimaks>,"hook":<0-100>,"flow":<0-100>,"value":<0-100>,"title":"...","reason":"<1 kalimat alasan>","social_caption":"..."}]}"""
 
 
 def _heat_max(heatmap, s, e):
@@ -114,58 +114,8 @@ def parse_json(text):
     return json.loads(text[i:j + 1])
 
 
-class AuthError(RuntimeError):
-    """Key ditolak: tidak ada gunanya mencoba bagian transkrip berikutnya."""
-
-
-def _err_message(r):
-    try:
-        return r.json()["error"]["message"]
-    except Exception:  # noqa: BLE001
-        return r.text[:200]
-
-
 def chat(provider, model, key, system, user, job, json_mode=True):
-    p = PROVIDERS[provider]
-    body = {
-        "model": model,
-        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
-        "temperature": 0.4,
-    }
-    if json_mode:
-        body["response_format"] = {"type": "json_object"}
-    if provider == "groq" and model.startswith("openai/gpt-oss"):
-        # model reasoning: jatah token habis untuk berpikir -> jawaban kosong. Pendekkan.
-        body["reasoning_effort"] = "low"
-    headers = {"Authorization": f"Bearer {key}"}
-    if provider == "openrouter":
-        headers["X-Title"] = "Klipku"
-    empty_retry = True
-    for attempt in range(5):
-        job.check()
-        r = httpx.post(p["base"] + "/chat/completions", json=body, headers=headers,
-                       timeout=httpx.Timeout(180, connect=20))
-        if r.status_code == 429 and attempt < 4:
-            wait = float(r.headers.get("retry-after", "15") or 15)
-            time.sleep(min(max(wait, 2), 65))
-            continue
-        if r.status_code in (401, 403):
-            raise AuthError(f"API key {p['label']} ditolak. Cek di Pengaturan.")
-        if r.status_code == 400 and json_mode and any(
-                k in r.text for k in ("json_validate_failed", "response_format", "failed_generation")):
-            # mode JSON ditolak / jawaban kosong: ulangi tanpa mode JSON, JSON dibaca manual
-            return chat(provider, model, key, system, user, job, json_mode=False)
-        if r.status_code >= 500 and attempt < 2:
-            time.sleep(3)
-            continue
-        if r.status_code >= 400:
-            raise RuntimeError(f"{p['label']} menolak permintaan (HTTP {r.status_code}): {_err_message(r)}")
-        content = (r.json()["choices"][0]["message"].get("content") or "").strip()
-        if not content and empty_retry:
-            empty_retry = False
-            continue
-        return content
-    raise RuntimeError(f"{p['label']} kena limit terus (HTTP 429). Coba model lain atau tunggu sebentar.")
+    return get_provider(provider).chat(model, key, system, user, job, json_mode=json_mode)
 
 
 def fit_duration(units, a, b, lo, hi, total_dur):
@@ -193,7 +143,7 @@ Aturan memilih potongan:
 - Jika tidak ada bagian yang cocok di jendela ini, balas {"snippets":[]}.
 
 Balas HANYA JSON dengan bentuk:
-{"title":"<judul kompilasi max 60 karakter, bahasa sama dengan transkrip, tanpa hashtag/emoji>","snippets":[{"start":<nomor baris awal>,"end":<nomor baris akhir>,"score":<0-100>,"note":"<ringkasan singkat 3-7 kata>"}]}"""
+{"title":"<judul kompilasi max 60 karakter, bahasa sama dengan transkrip, tanpa hashtag/emoji>","social_caption":"<1-2 kalimat caption sosmed + 3-5 hashtag relevan>","snippets":[{"start":<nomor baris awal>,"end":<nomor baris akhir>,"score":<0-100>,"note":"<ringkasan singkat 3-7 kata>"}]}"""
 
 COMPILE_TARGETS = {"30": 35.0, "60": 65.0, "90": 90.0, "30-60": 55.0, "60-90": 85.0}
 
@@ -205,6 +155,7 @@ def _detect_compile(units, wins, total_dur, clip_duration, provider, model, key,
     focus = prompt or "Momen paling heboh, lucu, dan paling sering diputar ulang di video ini"
     cands = []
     titles = []
+    socials = []
     failed = []
     for wi, idxs in enumerate(wins):
         def fmt_line(i):
@@ -234,6 +185,9 @@ def _detect_compile(units, wins, total_dur, clip_duration, provider, model, key,
         t = (data.get("title") or "").strip()[:80]
         if t:
             titles.append(t)
+        sc_cap = (data.get("social_caption") or "").strip()[:500]
+        if sc_cap:
+            socials.append(sc_cap)
         for sp in data.get("snippets") or data.get("clips") or []:
             try:
                 a, b = int(sp["start"]), int(sp["end"])
@@ -313,6 +267,7 @@ def _detect_compile(units, wins, total_dur, clip_duration, provider, model, key,
         "score_value": avg_sc,
         "score_total": avg_sc,
         "hook_title": title[:80],
+        "social_caption": socials[0] if socials else "",
         "reason": reason[:300],
         "segments": segs,
     }]
@@ -320,7 +275,7 @@ def _detect_compile(units, wins, total_dur, clip_duration, provider, model, key,
 
 def detect(transcript, total_dur, clip_count, clip_duration, provider, model, key, job, emit,
            heatmap=None, prompt=None, compile_mode=False):
-    if not key:
+    if not key and not PROVIDERS[provider].get("key_optional"):
         raise RuntimeError(f"API key {PROVIDERS[provider]['label']} belum diisi. Buka Pengaturan.")
     units = build_units(transcript["words"])
     win_limit = PROVIDER_WINDOW_WORDS.get(provider, WINDOW_WORDS)
@@ -399,6 +354,7 @@ def detect(transcript, total_dur, clip_count, clip_duration, provider, model, ke
                 "score_hook": sc["hook"], "score_flow": sc["flow"], "score_value": sc["value"],
                 "score_total": total,
                 "hook_title": (c.get("title") or units[a]["text"])[:80].strip(),
+                "social_caption": (c.get("social_caption") or "").strip()[:500],
                 "reason": (c.get("reason") or "")[:300],
                 "segments": [],
             })
@@ -427,7 +383,7 @@ Balas HANYA JSON: {"titles": ["...", "...", "..."]}"""
 
 
 def regenerate_titles(text, current, provider, model, key, job, hint=None):
-    if not key:
+    if not key and not PROVIDERS[provider].get("key_optional"):
         raise RuntimeError(f"API key {PROVIDERS[provider]['label']} belum diisi. Buka Pengaturan.")
     user = f"Judul sekarang: {current}\n"
     if hint:
@@ -441,3 +397,26 @@ def regenerate_titles(text, current, provider, model, key, job, hint=None):
     if not titles:
         raise RuntimeError("AI tidak mengembalikan judul. Coba lagi.")
     return titles[:3]
+
+
+SOCIAL_SYSTEM = """Kamu social media strategist untuk TikTok, Instagram Reels, dan YouTube Shorts.
+Buat caption postingan singkat yang memancing interaksi (komentar/share) berdasarkan transkrip klip.
+Aturan: bahasa sama dengan transkrip, 1-2 kalimat singkat yang natural dan relevan, diikuti 3-5 hashtag yang tepat sasaran. Maksimal 400 karakter.
+Balas HANYA JSON: {"social_caption": "..."}"""
+
+
+def regenerate_social_caption(text, hook_title, provider, model, key, job, hint=None) -> str:
+    if not key and not PROVIDERS[provider].get("key_optional"):
+        raise RuntimeError(f"API key {PROVIDERS[provider]['label']} belum diisi. Buka Pengaturan.")
+    user = f"Judul hook: {hook_title}\n"
+    if hint:
+        user += f"Arahan tambahan: {hint}\n"
+    user += f"\nTRANSKRIP KLIP:\n{text[:6000]}"
+    raw = chat(provider, model, key, SOCIAL_SYSTEM, user, job)
+    try:
+        cap = str(parse_json(raw).get("social_caption") or "").strip()[:500]
+    except Exception:  # noqa: BLE001
+        cap = ""
+    if not cap:
+        raise RuntimeError("AI tidak mengembalikan caption sosmed. Coba lagi.")
+    return cap

@@ -126,27 +126,59 @@ def analyze(src, start, dur, src_w, src_h, job, src_fps=30.0, on_progress=None) 
 
     for sh in shots:
         ss = [s for s in samples if sh["s"] <= s[0] < sh["e"]]
-        sh["tracks"] = _tracks(ss)
+        sh["tracks"] = _tracks(ss, sh["s"], sh["e"])
     fc = _facecam(samples)
     if fc:
         fc["rect"] = _facecam_rect(fc, samples, keep)
     return {"shots": shots, "facecam": fc, "samples": len(samples)}
 
 
-def _tracks(ss):
-    """Kelompokkan wajah dalam satu shot berdasarkan posisi horizontal."""
+def _smooth_pan(items, s0, s1, dead_zone=0.04, alpha=0.28, step=0.5):
+    """Hasilkan keyframe panning halus [(t_rel, cx, cy)] bila subjek bergerak signifikan (>6% lebar)."""
+    if len(items) < 4 or s1 - s0 < 1.0:
+        return []
+    cxs = [f["cx"] for f in items]
+    if max(cxs) - min(cxs) <= 0.06:
+        return []
+    ema_x, ema_y = items[0]["cx"], items[0]["cy"]
+    smoothed = []
+    for f in items:
+        if abs(f["cx"] - ema_x) > dead_zone:
+            ema_x += alpha * (f["cx"] - ema_x)
+        if abs(f["cy"] - ema_y) > dead_zone:
+            ema_y += alpha * (f["cy"] - ema_y)
+        smoothed.append((max(0.0, f["t"] - s0), ema_x, ema_y))
+    # Downsample per `step` detik agar ekspresi FFmpeg tetap ringkas
+    kfs = [{"t": 0.0, "cx": round(smoothed[0][1], 4), "cy": round(smoothed[0][2], 4)}]
+    last_t = 0.0
+    for tr, cx, cy in smoothed[1:-1]:
+        if tr - last_t >= step:
+            kfs.append({"t": round(tr, 3), "cx": round(cx, 4), "cy": round(cy, 4)})
+            last_t = tr
+    kfs.append({"t": round(s1 - s0, 3), "cx": round(smoothed[-1][1], 4), "cy": round(smoothed[-1][2], 4)})
+    if max(k["cx"] for k in kfs) - min(k["cx"] for k in kfs) <= 0.04:
+        return []
+    return kfs[:24]
+
+
+def _tracks(ss, s0=0.0, s1=0.0):
+    """Kelompokkan wajah dalam satu shot berdasarkan posisi horizontal + skor aktivitas pembicara."""
     clusters = []
-    for _, faces, _ in ss:
+    for t, faces, _ in ss:
         for f in faces:
+            item = {**f, "t": t}
             best = None
             for c in clusters:
-                if abs(c["cx"] - f["cx"]) < max(0.08, c["w"] * 1.2) and abs(c["cy"] - f["cy"]) < 0.25:
+                last = c["items"][-1]
+                near_last = (t - last["t"]) <= 0.8 and abs(last["cx"] - f["cx"]) < max(0.10, c["w"] * 1.2) and abs(last["cy"] - f["cy"]) < 0.25
+                near_mean = abs(c["cx"] - f["cx"]) < max(0.08, c["w"] * 1.2) and abs(c["cy"] - f["cy"]) < 0.25
+                if near_last or near_mean:
                     best = c
                     break
             if best is None:
-                clusters.append({"cx": f["cx"], "cy": f["cy"], "w": f["w"], "h": f["h"], "items": [f]})
+                clusters.append({"cx": f["cx"], "cy": f["cy"], "w": f["w"], "h": f["h"], "items": [item]})
             else:
-                best["items"].append(f)
+                best["items"].append(item)
                 n = len(best["items"])
                 for k in ("cx", "cy", "w", "h"):
                     best[k] += (f[k] - best[k]) / n
@@ -157,12 +189,20 @@ def _tracks(ss):
         if pres < PRESENCE:
             continue
         it = c["items"]
-        out.append({
+        # Aktivitas pembicara: variasi ukuran/posisi kepala & gerak vertikal antar frame
+        diffs = [abs(it[i]["h"] - it[i - 1]["h"]) + abs(it[i]["cy"] - it[i - 1]["cy"]) for i in range(1, len(it))]
+        activity = round(min(1.0, (float(np.mean(diffs)) * 25.0) if diffs else 0.0), 3)
+        track = {
             "cx": float(np.median([f["cx"] for f in it])), "cy": float(np.median([f["cy"] for f in it])),
             "w": float(np.median([f["w"] for f in it])), "h": float(np.median([f["h"] for f in it])),
             "presence": round(min(1.0, pres), 3),
-        })
-    out.sort(key=lambda t: t["presence"] * t["w"], reverse=True)
+            "activity": activity,
+        }
+        pan = _smooth_pan(it, s0, s1)
+        if pan:
+            track["pan"] = pan
+        out.append(track)
+    out.sort(key=lambda t: t["presence"] * t["w"] * (1.0 + 0.5 * t.get("activity", 0.0)), reverse=True)
     return out[:4]
 
 
@@ -325,18 +365,25 @@ def layout_segments(analysis, ratio, src_w, src_h, allow_dual=True):
                                        _box(b["cx"], b["cy"], fh, half, src_w, src_h)]})
         elif tr:
             t = tr[0]
-            segs.append({"s": sh["s"], "e": sh["e"], "kind": "single",
-                         "boxes": [_box(t["cx"], t["cy"], t["h"], ratio, src_w, src_h, full_height=True)]})
+            sg = {"s": sh["s"], "e": sh["e"], "kind": "single",
+                  "boxes": [_box(t["cx"], t["cy"], t["h"], ratio, src_w, src_h, full_height=True)]}
+            if t.get("pan") and len(t["pan"]) >= 2:
+                sg["pan"] = [
+                    {"t": kf["t"], "x": _box(kf["cx"], kf["cy"], t["h"], ratio, src_w, src_h, full_height=True)[2]}
+                    for kf in t["pan"]
+                ]
+            segs.append(sg)
         else:
             # tanpa wajah: pakai posisi shot sebelumnya kalau ada, kalau tidak di tengah
             box = prev["boxes"][0] if prev and prev["kind"] == "single" else \
                 _box(0.5, 0.5, 0, ratio, src_w, src_h, full_height=True)
             segs.append({"s": sh["s"], "e": sh["e"], "kind": "single", "boxes": [box]})
         prev = segs[-1]
-    # gabungkan segmen berurutan yang layoutnya sama persis
+    # gabungkan segmen berurutan yang layoutnya sama persis (kecuali segmen panning)
     merged = []
     for sg in segs:
-        if merged and merged[-1]["kind"] == sg["kind"] and merged[-1]["boxes"] == sg["boxes"]:
+        if (merged and not merged[-1].get("pan") and not sg.get("pan")
+                and merged[-1]["kind"] == sg["kind"] and merged[-1]["boxes"] == sg["boxes"]):
             merged[-1]["e"] = sg["e"]
         else:
             merged.append(dict(sg))

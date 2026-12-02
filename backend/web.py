@@ -14,8 +14,11 @@ from pydantic import ValidationError
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.concurrency import run_in_threadpool
 
+os.environ["ARYOCLIP_WEB"] = "1"
 os.environ["KLIPKU_WEB"] = "1"
-os.environ["KLIPKU_TOKEN"] = secrets.token_urlsafe(32)
+_tok = secrets.token_urlsafe(32)
+os.environ["ARYOCLIP_TOKEN"] = _tok
+os.environ["KLIPKU_TOKEN"] = _tok
 
 import config  # noqa: E402
 import server  # noqa: E402
@@ -45,21 +48,26 @@ async def upload(
     kind: str,
     request: Request,
     filename: str,
+    x_aryoclip_token: str = Header(default=""),
     x_klipku_token: str = Header(default=""),
+    x_aryoclip_session: str = Header(default=""),
     x_klipku_session: str = Header(default=""),
 ):
-    if not secrets.compare_digest(x_klipku_token.encode(), config.TOKEN.encode()):
+    tok = x_aryoclip_token or x_klipku_token
+    sess_hdr = x_aryoclip_session or x_klipku_session
+    if not secrets.compare_digest(tok.encode(), config.TOKEN.encode()):
         raise HTTPException(401, "token salah")
     filename = Path(filename.replace("\\", "/")).name
     formats = {
         "video": {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"},
         "logo": {".png", ".jpg", ".jpeg", ".webp"},
+        "bgm": {".mp3", ".wav", ".m4a", ".aac", ".ogg"},
     }
     if Path(filename).suffix.lower() not in formats.get(kind, set()):
         raise HTTPException(400, "Format file belum didukung")
     if kind == "video":
         try:
-            options = server.SessionIn.model_validate_json(unquote(x_klipku_session))
+            options = server.SessionIn.model_validate_json(unquote(sess_hdr))
         except ValidationError as exc:
             raise HTTPException(400, "Pengaturan klip tidak valid") from exc
 
@@ -80,6 +88,8 @@ async def upload(
             raise HTTPException(400, "File kosong")
         if kind == "logo":
             return await run_in_threadpool(server.put_watermark_image, server.PathIn(path=str(source)))
+        if kind == "bgm":
+            return await run_in_threadpool(server.put_bgm_audio, server.PathIn(path=str(source)))
         options.file_path = str(source)
         options.url = None
         result = await run_in_threadpool(server.create_session, options)

@@ -108,15 +108,44 @@ def delete(name):
     _dl.pop(name, None)
 
 
+def _has_cuda() -> bool:
+    try:
+        import ctranslate2
+        return ctranslate2.get_cuda_device_count() > 0
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _resolve_device() -> tuple[str, str]:
+    try:
+        import db
+        pref = (db.get_settings().get("whisper_device") or "auto").lower()
+    except Exception:  # noqa: BLE001
+        pref = "auto"
+    if pref == "cuda" or (pref == "auto" and _has_cuda()):
+        return "cuda", "float16"
+    return "cpu", "int8"
+
+
 def _get_model(name):
     from faster_whisper import WhisperModel
 
+    device, compute_type = _resolve_device()
+    key = f"{name}:{device}"
     with _model_lock:
-        if _model["name"] != name:
+        if _model["name"] != key:
             _model["obj"] = None
             threads = max(2, (os.cpu_count() or 4) - 1)
-            _model["obj"] = WhisperModel(str(model_dir(name)), device="cpu", compute_type="int8", cpu_threads=threads)
-            _model["name"] = name
+            try:
+                _model["obj"] = WhisperModel(
+                    str(model_dir(name)), device=device, compute_type=compute_type,
+                    cpu_threads=threads if device == "cpu" else 4,
+                )
+            except Exception:  # noqa: BLE001
+                if device == "cpu":
+                    raise
+                _model["obj"] = WhisperModel(str(model_dir(name)), device="cpu", compute_type="int8", cpu_threads=threads)
+            _model["name"] = key
         return _model["obj"]
 
 

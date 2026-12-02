@@ -17,6 +17,7 @@ import keys
 from config import COOKIES_FILE, DATA, DEFAULT_OUTPUT
 from detect import detect
 from fetch import download, safe_name
+from logging_util import redact_secrets
 from proc import Cancelled, Job, probe
 from render import clip_segments, render_clip
 import styles
@@ -65,14 +66,15 @@ def events_since(session_id, seq, timeout=15.0):
 
 
 def log_line(session_id, text):
-    emit(session_id, "log", text=text)
+    safe_text = redact_secrets(text)
+    emit(session_id, "log", text=safe_text)
     s = db.one("SELECT output_dir FROM sessions WHERE id=?", (session_id,))
     if s:
         try:
             p = work_dir(session_id, s["output_dir"])
             p.mkdir(parents=True, exist_ok=True)
             with open(p / "pipeline.log", "a", encoding="utf-8") as f:
-                f.write(f"{datetime.now():%H:%M:%S} {text}\n")
+                f.write(f"{datetime.now():%H:%M:%S} {safe_text}\n")
         except OSError:
             pass
 
@@ -244,7 +246,7 @@ def _worker():
             emit(sid, "stage", stage="cancelled")
             log_line(sid, "Dibatalkan.")
         except Exception as e:  # noqa: BLE001
-            msg = str(e) or e.__class__.__name__
+            msg = redact_secrets(str(e) or e.__class__.__name__)
             db.update("sessions", sid, {"stage": "error", "error": msg})
             emit(sid, "stage", stage="error", error=msg)
             log_line(sid, "ERROR " + msg + "\n" + traceback.format_exc()[-1500:])
@@ -329,12 +331,12 @@ def _run_pipeline(sid, opts, job: Job):
     for rank, c in enumerate(found, 1):
         db.exec_(
             "INSERT INTO clips(id, session_id, rank, start_s, end_s, score_total, score_hook, score_flow, score_value, "
-            "heat_score, reason, hook_title, format, subtitle_on, gaming_split, resolution, status, caption_style_id, "
+            "heat_score, reason, hook_title, social_caption, format, subtitle_on, gaming_split, resolution, status, caption_style_id, "
             "title_overlay, hook_clip_on, peak_s, segments, created_at, updated_at) "
-            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (db.new_id(), sid, rank, c["start_s"], c["end_s"], c["score_total"], c["score_hook"], c["score_flow"],
-             c["score_value"], c.get("heat_score", 0), c["reason"], c["hook_title"], opts["format"],
-             opts["subtitle_on"], opts["gaming_split"], opts["resolution"], "pending", opts["caption_style_id"],
+             c["score_value"], c.get("heat_score", 0), c["reason"], c["hook_title"], c.get("social_caption", ""),
+             opts["format"], opts["subtitle_on"], opts["gaming_split"], opts["resolution"], "pending", opts["caption_style_id"],
              opts["title_overlay"], opts.get("hook_clip_on", 0), c.get("peak_s"),
              json.dumps(c.get("segments") or [], ensure_ascii=False), db.now(), db.now()),
         )
@@ -464,6 +466,7 @@ def _run_render(sid, clip_ids, job: Job, info=None):
 TRACKED = {"face916", "square", "gaming916"}
 STAGE_DETAIL = {"fetch": "Mengunduh video", "transcribe": "Mengubah suara jadi teks", "detect": "AI membaca transkrip"}
 WATERMARK_IMG = DATA / "watermark.png"
+BGM_AUDIO = DATA / "bgm.mp3"
 
 
 def watermark_settings():

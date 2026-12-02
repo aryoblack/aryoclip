@@ -69,6 +69,7 @@ class LegacyGamingCacheTests(unittest.TestCase):
             ("c", "auto", json.dumps(self.legacy_analysis), json.dumps([0.0, 4.0]), now),
         )
         self.client = TestClient(server.app, headers={"X-Klipku-Token": TOKEN})
+        self.addCleanup(db.close_all)
         self.addCleanup(self.client.close)
 
     def test_pipeline_analysis_rebuilds_only_gaming_compilation_legacy_cache(self):

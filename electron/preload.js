@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
-contextBridge.exposeInMainWorld('klipku', {
+const bridge = {
   backendInfo: () => ipcRenderer.invoke('backend:info'),
   backendLog: () => ipcRenderer.invoke('backend:log'),
   openPath: (p) => ipcRenderer.invoke('shell:openPath', p),
@@ -9,8 +9,11 @@ contextBridge.exposeInMainWorld('klipku', {
   pickVideo: () => ipcRenderer.invoke('dialog:pickVideo'),
   pickFolder: () => ipcRenderer.invoke('dialog:pickFolder'),
   pickImage: () => ipcRenderer.invoke('dialog:pickImage'),
+  pickAudio: () => ipcRenderer.invoke('dialog:pickAudio'),
   relaunch: () => ipcRenderer.invoke('app:relaunch'),
   installUpdate: (p) => ipcRenderer.invoke('app:installUpdate', p),
-  // path asli file yang di-drag ke jendela (Electron 32+)
   pathForFile: (file) => webUtils.getPathForFile(file),
-});
+};
+
+contextBridge.exposeInMainWorld('aryoclip', bridge);
+contextBridge.exposeInMainWorld('klipku', bridge);

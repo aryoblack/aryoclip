@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*; img-src 'self' data: blob: http://127.0.0.1:*; media-src http://127.0.0.1:*; font-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; script-src 'self'">
-<title>Klipku</title>
+<title>AryoClip — AI-Powered Video Clipping Studio</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -17,10 +17,19 @@
 <nav class="side" aria-label="Menu utama">
   <div class="brand">
     <img src="assets/logo-mark.svg" alt="" width="34" height="34">
-    <span>Klipku</span>
+    <div>
+      <span>AryoClip</span>
+      <small style="display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.1">Aryo Coding Studio</small>
+    </div>
   </div>
-  <button class="nav on" data-view="create">
+  <button class="nav on" data-view="dashboard" aria-current="page">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard
+  </button>
+  <button class="nav" data-view="create">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat klip
+  </button>
+  <button class="nav" data-view="queue">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>Antrian <span id="queue-badge" class="nav-badge hidden">0</span>
   </button>
   <button class="nav" data-view="history">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>History
@@ -34,7 +43,7 @@
     <span class="meter"><span id="aj-bar"></span></span>
   </button>
   <div class="side-foot">
-    <button class="update-btn hidden" id="side-update" type="button" title="Update Klipku ke versi terbaru">
+    <button class="update-btn hidden" id="side-update" type="button" title="Update AryoClip ke versi terbaru">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
       <span id="side-update-lbl">Update tersedia</span>
     </button>
@@ -47,14 +56,68 @@
 </nav>
 
 <main>
+  <!-- Dashboard Studio -->
+  <section id="view-dashboard" class="view on" aria-labelledby="dash-h">
+    <div class="row between">
+      <div>
+        <h1 id="dash-h">Studio Dashboard</h1>
+        <p class="sub" style="margin:4px 0 0">Ringkasan proyek, klip AI, dan status antrian AryoClip.</p>
+      </div>
+      <div class="row">
+        <button id="dash-queue-btn" class="ghost sm" type="button">Lihat Antrian</button>
+        <button id="dash-settings-btn" class="ghost sm" type="button">Pengaturan AI</button>
+        <button id="dash-new-btn" class="pri" type="button">+ Buat Klip Baru</button>
+      </div>
+    </div>
+
+    <div id="dash-kpis" class="dash-grid mt"></div>
+
+    <div class="dash-split mt">
+      <div class="block">
+        <h2>Proyek Terbaru</h2>
+        <div id="dash-projects" class="dash-list"></div>
+      </div>
+      <div class="block">
+        <h2>Ekspor Terbaru</h2>
+        <div id="dash-exports" class="dash-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Antrian Pemrosesan -->
+  <section id="view-queue" class="view" aria-labelledby="queue-h">
+    <div class="row between">
+      <div>
+        <h1 id="queue-h">Antrian Pemrosesan</h1>
+        <p class="sub" style="margin:4px 0 0">Pantau progres transkripsi, deteksi AI, dan render ekspor secara real-time.</p>
+      </div>
+      <button id="queue-refresh" class="ghost sm" type="button">Muat ulang</button>
+    </div>
+
+    <div class="dash-split mt">
+      <div class="block">
+        <h2>Antrian Proyek Video</h2>
+        <div id="queue-sessions" class="queue-list"></div>
+      </div>
+      <div class="block">
+        <h2>Antrian Ekspor Klip</h2>
+        <div id="queue-exports" class="queue-list"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- S01 + S02: Buat klip -->
-  <section id="view-create" class="view on" aria-labelledby="create-h">
+  <section id="view-create" class="view" aria-labelledby="create-h">
     <h1 id="create-h">Buat klip</h1>
 
     <div class="block">
-      <h2><span class="num">1</span>Video sumber</h2>
+      <div class="row between">
+        <h2><span class="num">1</span>Video sumber</h2>
+        <label class="switch"><input id="batch-mode" type="checkbox"><span class="sw"></span>Mode Batch (banyak link)</label>
+      </div>
       <div id="drop" class="source">
         <input id="url" type="url" placeholder="Tempel link YouTube, TikTok, atau Instagram" autocomplete="off" aria-label="Link video">
+        <textarea id="batch-urls" class="hidden" rows="4" placeholder="Tempel beberapa link (1 link per baris, maks 20)…"></textarea>
         <div class="source-alt" id="source-alt">
           <span>atau tarik file video ke sini</span>
           <button id="pick" class="ghost sm" type="button">Pilih file</button>
@@ -409,6 +472,12 @@
             <button class="ghost sm" id="ed-regen">Buat 3 pilihan dengan AI</button>
           </div>
           <div id="ed-titles" class="titles"></div>
+          <h3 class="mt">Caption sosmed &amp; hashtag</h3>
+          <textarea id="ed-social" rows="3" maxlength="500" placeholder="Caption singkat siap upload + hashtag…" aria-label="Caption sosmed"></textarea>
+          <div class="row between mt-s wrap">
+            <button class="ghost sm" id="ed-social-copy" type="button">Salin caption</button>
+            <button class="ghost sm" id="ed-social-regen" type="button">Buat ulang AI</button>
+          </div>
         </div>
         <div class="panel">
           <h2>Gaya caption</h2>
@@ -424,6 +493,11 @@
               <div><label class="lbl" for="cs-opx">Tebal garis</label><input type="number" id="cs-opx" min="0" max="40"></div>
               <div><label class="lbl" for="cs-wpl">Kata per baris</label><input type="number" id="cs-wpl" min="1" max="8"></div>
               <div><label class="lbl" for="cs-pos">Posisi vertikal (%)</label><input type="number" id="cs-pos" min="5" max="95"></div>
+              <div><label class="lbl" for="cs-anim">Animasi kata aktif</label><select id="cs-anim">
+                <option value="none">Tanpa animasi</option>
+                <option value="pop">Pop (membesar)</option>
+                <option value="bounce">Bounce (memantul)</option>
+              </select></div>
               <label class="switch"><input type="checkbox" id="cs-upper"><span class="sw"></span>Huruf besar</label>
               <label class="switch"><input type="checkbox" id="cs-box"><span class="sw"></span>Kotak di belakang teks</label>
             </div>
@@ -445,6 +519,8 @@
                 <option value="ko">Korea</option>
               </select>
               <button class="ghost sm" id="ed-tr-btn" type="button">Terjemahkan AI</button>
+              <button class="ghost sm" id="ed-dl-srt" type="button">Unduh .srt</button>
+              <button class="ghost sm" id="ed-dl-ass" type="button">Unduh .ass</button>
               <button class="ghost sm" id="ed-reset" type="button">Kembalikan semua</button>
             </div>
           </div>
@@ -481,6 +557,14 @@
           <div id="model-chips" class="model-chips"></div>
         </div>
       </div>
+      <div id="custom-llm-box" class="inline-opt col hidden">
+        <label class="lbl" for="custom-base-url">Base URL Endpoint Lokal / Custom</label>
+        <div class="row wrap" style="width:100%">
+          <input id="custom-base-url" class="grow" type="url" placeholder="http://127.0.0.1:11434/v1" autocomplete="off">
+          <button class="ghost sm" id="custom-base-save" type="button">Simpan &amp; Muat Model</button>
+        </div>
+        <span class="hint">Untuk Ollama gunakan <code>http://127.0.0.1:11434/v1</code>, LM Studio gunakan <code>http://127.0.0.1:1234/v1</code>. API key opsional.</span>
+      </div>
       <h3>API key</h3>
       <p class="hint desktop-only">Disimpan aman di Keychain / Credential Manager sistem. Kamu bebas pakai <b>Gemini</b>, <b>OpenRouter</b>, atau <b>Groq</b> sebagai AI utama. Key Groq hanya diperlukan untuk transkrip online (tanpa key Groq, pilih Mode Transkrip <b>Offline</b> di bawah).</p>
       <p class="hint hidden" id="web-keys-note">Key yang dimasukkan di sini berlaku sampai container dimulai ulang. Key Groq juga dipakai untuk transkrip online.</p>
@@ -499,6 +583,14 @@
         <div>
           <label class="lbl" for="tr-model">Model offline</label>
           <select id="tr-model"></select>
+        </div>
+        <div>
+          <label class="lbl" for="tr-device">Perangkat offline</label>
+          <select id="tr-device">
+            <option value="auto">Otomatis (GPU CUDA jika tersedia)</option>
+            <option value="cpu">CPU</option>
+            <option value="cuda">GPU CUDA (NVIDIA)</option>
+          </select>
         </div>
       </div>
       <div id="tr-models" class="models"></div>
@@ -584,6 +676,47 @@
       </div>
     </div>
     <div class="panel">
+      <h2>Render &amp; Audio</h2>
+      <div class="grid2">
+        <div>
+          <label class="lbl" for="video-encoder">Encoder Video <span id="hw-status" class="hint"></span></label>
+          <select id="video-encoder">
+            <option value="auto">Otomatis (Gunakan GPU jika tersedia)</option>
+            <option value="cpu">CPU (libx264)</option>
+            <option value="nvenc">NVIDIA NVENC</option>
+            <option value="qsv">Intel QuickSync (QSV)</option>
+            <option value="amf">AMD AMF</option>
+            <option value="videotoolbox">Apple VideoToolbox</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:6px">
+          <label class="switch"><input type="checkbox" id="audio-norm" checked><span class="sw"></span>Normalisasi audio (-14 LUFS)</label>
+        </div>
+      </div>
+      <p class="hint">Hardware encoder mempercepat render 1080p/4K secara signifikan dan otomatis fallback ke CPU bila gagal.</p>
+    </div>
+    <div class="panel">
+      <h2>Musik Latar (BGM) <span class="hint" style="font-weight:400">(opsional)</span></h2>
+      <div class="row wrap gap-l">
+        <label class="switch"><input type="checkbox" id="bgm-enabled"><span class="sw"></span>Aktifkan BGM</label>
+        <label class="switch"><input type="checkbox" id="bgm-duck" checked><span class="sw"></span>Auto-ducking (kecilkan musik saat ada suara)</label>
+      </div>
+      <div class="grid2 mt">
+        <div>
+          <span class="lbl">File Audio (MP3/WAV/M4A)</span>
+          <div class="row wrap">
+            <button class="ghost sm" id="bgm-pick" type="button">Pilih audio</button>
+            <button class="ghost sm hidden" id="bgm-del" type="button">Hapus</button>
+            <span class="hint" id="bgm-status">Belum ada audio</span>
+          </div>
+        </div>
+        <div>
+          <label class="lbl" for="bgm-vol">Volume BGM <b id="bgm-vol-val">18%</b></label>
+          <input id="bgm-vol" type="range" min="2" max="80" step="2" value="18">
+        </div>
+      </div>
+    </div>
+    <div class="panel">
       <h2>Folder hasil</h2>
       <div class="row"><code id="outdir"></code><button class="ghost sm desktop-only" id="pick-out">Ganti folder</button></div>
     </div>
@@ -591,8 +724,8 @@
       <h2>Mesin aplikasi</h2>
       <div class="row between desktop-only">
         <div class="min0">
-          <b>Versi Klipku</b> <span id="app-ver-status" class="hint">Memuat versi…</span>
-          <p class="hint">Unduh &amp; pasang pembaruan Klipku langsung dari dalam aplikasi (terverifikasi SHA256).</p>
+          <b>Versi AryoClip</b> <span id="app-ver-status" class="hint">Memuat versi…</span>
+          <p class="hint">Unduh &amp; pasang pembaruan AryoClip langsung dari dalam aplikasi (terverifikasi SHA256).</p>
         </div>
         <div class="row">
           <button class="primary sm hidden" id="app-download-update" type="button">Update sekarang</button>
@@ -620,6 +753,15 @@
       </div>
       <table id="selftest-out"></table>
     </div>
+    <div class="panel" id="panel-about">
+      <h2>Tentang AryoClip</h2>
+      <p><b>AryoClip</b> — <i>AI-Powered Video Clipping Studio</i> oleh <b>Aryo Coding</b>.</p>
+      <p class="hint">Lisensi: <b>MIT License</b>. AryoClip dikembangkan oleh Aryo Coding berdasarkan proyek open-source <b>Klipku</b> oleh <code>creative273</code>, dengan tetap mempertahankan atribusi dan lisensi komponen pihak ketiga (lihat <code>LICENSE</code> &amp; <code>THIRD-PARTY-NOTICES.md</code>).</p>
+      <div class="row wrap mt">
+        <button class="ghost sm" id="about-repo" type="button">GitHub AryoClip ↗</button>
+        <button class="ghost sm" id="about-upstream" type="button">Original Project (Klipku) ↗</button>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -627,10 +769,10 @@
 <div id="welcome-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wl-title">
   <div class="modal-card">
     <div class="wl-head">
-      <img src="assets/logo-mark.svg" alt="Klipku" width="56" height="56" class="wl-logo">
-      <h2 id="wl-title">Selamat datang di Klipku</h2>
+      <img src="assets/logo-mark.svg" alt="AryoClip" width="56" height="56" class="wl-logo">
+      <h2 id="wl-title">Selamat datang di AryoClip</h2>
       <p class="wl-desc" id="wl-desc">
-        Aplikasi ini <b>100% gratis</b> untuk publik. Sebelum mulai bikin klip, yuk dukung pengembangannya dengan subscribe YouTube atau traktir seikhlasnya lewat Saweria.
+        <b>AI-Powered Video Clipping Studio</b> oleh <b>Aryo Coding</b> — 100% gratis &amp; open-source. Dukung pengembangan fitur berikutnya lewat YouTube atau Saweria.
       </p>
     </div>
 
@@ -641,7 +783,7 @@
         </span>
         <span class="sup-body">
           <b>Subscribe YouTube</b>
-          <small id="wl-yt-handle">@misterisia</small>
+          <small id="wl-yt-handle">@aryocoding</small>
         </span>
         <span class="sup-pill" id="wl-yt-pill">Buka ↗</span>
       </button>
@@ -666,7 +808,6 @@
 </div>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<script src="app.js"></script>
-<script src="exports.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

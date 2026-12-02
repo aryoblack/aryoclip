@@ -35,9 +35,22 @@ jobs:
       - name: Tes backend dengan python yang dibundel
         shell: pwsh
         run: |
-          $env:KLIPKU_ENGINE = "$PWD\engine"
-          $env:KLIPKU_OUTPUT = "$PWD\selftest-out"
+          $env:ARYOCLIP_ENGINE = "$PWD\engine"
+          $env:ARYOCLIP_OUTPUT = "$PWD\selftest-out"
           & .\engine\python\python.exe -c "import sys; sys.argv=['x']; import server; from fastapi.testclient import TestClient; c=TestClient(server.app); r=c.post('/selftest').json(); [print(('OK  ' if x['ok'] else 'FAIL'), x['test'], '|', x['detail']) for x in r['results']]; sys.exit(0 if r['ok'] else 1)"
+          & .\engine\python\python.exe scripts\test_security.py
+          & .\engine\python\python.exe scripts\test_fase1.py
+          & .\engine\python\python.exe scripts\test_fase2.py
+          & .\engine\python\python.exe scripts\test_fase3.py
+          & .\engine\python\python.exe scripts\test_fase6.py
+          & .\engine\python\python.exe scripts\test_format_contract.py
+
+      - name: Lint & test UI
+        shell: pwsh
+        run: |
+          node --check electron\main.js
+          Get-ChildItem ui\js\*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit 1 } }
+          node --test scripts\test_timeline_player.js
 
       - name: Smoke test pipeline (AI palsu, path aneh, semua format)
         shell: pwsh
@@ -75,11 +88,11 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Klipku-installer
+          name: AryoClip-installer
           path: |
             dist/*.exe
             dist/SHA256SUMS.txt
-            dist/Klipku-Patch-*.zip
+            dist/AryoClip-Patch-*.zip
             dist/SHA256SUMS-patch.txt
           retention-days: 14
 
@@ -92,12 +105,12 @@ jobs:
           $tag = "${{ github.ref_name }}"
           $exe = (Get-ChildItem dist\*.exe | Select-Object -First 1).FullName
           $sum = (Resolve-Path dist\SHA256SUMS.txt).Path
-          $patch = (Get-ChildItem dist\Klipku-Patch-*.zip | Select-Object -First 1).FullName
+          $patch = (Get-ChildItem dist\AryoClip-Patch-*.zip | Select-Object -First 1).FullName
           $psum = (Resolve-Path dist\SHA256SUMS-patch.txt).Path
           $ErrorActionPreference = 'Continue'
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --title "Klipku $tag" --generate-notes *> $null
+            gh release create $tag --title "AryoClip $tag" --generate-notes *> $null
           }
           $ErrorActionPreference = 'Stop'
           gh release upload $tag "$exe" "$sum" "$patch" "$psum" --clobber
@@ -167,7 +180,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Klipku-mac-${{ matrix.arch }}
+          name: AryoClip-mac-${{ matrix.arch }}
           path: |
             dist/*.dmg
             dist/*.zip
@@ -181,5 +194,5 @@ jobs:
           TAG: ${{ github.ref_name }}
           ARCH: ${{ matrix.arch }}
         run: |
-          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Klipku $TAG" --generate-notes || true
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "AryoClip $TAG" --generate-notes || true
           gh release upload "$TAG" dist/*.dmg dist/*.zip "dist/SHA256SUMS-mac-$ARCH.txt" --clobber

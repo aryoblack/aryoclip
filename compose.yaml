@@ -1,15 +1,18 @@
 services:
-  klipku:
+  aryoclip:
     build: .
     init: true
     ports:
-      - "127.0.0.1:${KLIPKU_PORT:-8765}:8765"
+      - "127.0.0.1:${ARYOCLIP_PORT:-${KLIPKU_PORT:-8765}}:8765"
     environment:
+      - ARYOCLIP_GROQ_API_KEY
+      - ARYOCLIP_GEMINI_API_KEY
+      - ARYOCLIP_OPENROUTER_API_KEY
       - KLIPKU_GROQ_API_KEY
       - KLIPKU_GEMINI_API_KEY
       - KLIPKU_OPENROUTER_API_KEY
     volumes:
-      - klipku-data:/data
+      - aryoclip-data:/data
 
 volumes:
-  klipku-data:
+  aryoclip-data:

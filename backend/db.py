@@ -8,6 +8,8 @@ from datetime import datetime, timezone
 from config import DATA, DB_PATH, SCHEMA
 
 _local = threading.local()
+_conns_lock = threading.Lock()
+_conns: list[sqlite3.Connection] = []
 
 
 def now() -> str:
@@ -22,11 +24,38 @@ def conn() -> sqlite3.Connection:
     c = getattr(_local, "conn", None)
     if c is None:
         DATA.mkdir(parents=True, exist_ok=True)
-        c = sqlite3.connect(DB_PATH, timeout=30)
+        c = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
         c.row_factory = sqlite3.Row
         c.execute("PRAGMA foreign_keys = ON")
         _local.conn = c
+        with _conns_lock:
+            _conns.append(c)
     return c
+
+
+def close():
+    c = getattr(_local, "conn", None)
+    if c is not None:
+        _local.conn = None
+        with _conns_lock:
+            if c in _conns:
+                _conns.remove(c)
+        try:
+            c.close()
+        except sqlite3.Error:
+            pass
+
+
+def close_all():
+    _local.conn = None
+    with _conns_lock:
+        items = list(_conns)
+        _conns.clear()
+    for c in items:
+        try:
+            c.close()
+        except sqlite3.Error:
+            pass
 
 
 def init():
@@ -68,6 +97,11 @@ def _migrate(c):
         c.execute("ALTER TABLE clips ADD COLUMN heat_score INTEGER NOT NULL DEFAULT 0 CHECK (heat_score BETWEEN 0 AND 100)")
     if "segments" not in cols:
         c.execute("ALTER TABLE clips ADD COLUMN segments TEXT NOT NULL DEFAULT '[]' CHECK (json_valid(segments))")
+    if "social_caption" not in cols:
+        c.execute("ALTER TABLE clips ADD COLUMN social_caption TEXT NOT NULL DEFAULT ''")
+    sc_cols = {r[1] for r in c.execute("PRAGMA table_info(caption_styles)")}
+    if "animation" not in sc_cols:
+        c.execute("ALTER TABLE caption_styles ADD COLUMN animation TEXT NOT NULL DEFAULT 'none'")
     c.commit()
     _migrate_sessions_duration_check(c)
 
@@ -170,6 +204,11 @@ DEFAULT_SETTINGS = {
     "cookies_mode": "off",
     "cookies_browser": "firefox",
     "welcome_seen": False,
+    "custom_base_url": "http://127.0.0.1:11434/v1",
+    "video_encoder": "auto",
+    "audio_normalize": True,
+    "whisper_device": "auto",
+    "bgm": {"enabled": False, "volume": 0.18, "ducking": True},
 }
 
 

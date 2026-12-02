@@ -4,8 +4,8 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 src="$root/build/icon.png"
-tmp="$(mktemp -d "${TMPDIR:-/tmp}/klipku-icon.XXXXXX")"
-iconset="$tmp/Klipku.iconset"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/aryoclip-icon.XXXXXX")"
+iconset="$tmp/AryoClip.iconset"
 mkdir -p "$iconset"
 trap 'rm -rf "$tmp"' EXIT
 

@@ -48,6 +48,7 @@ class ExportVariants(unittest.TestCase):
                  "hook_title,status,caption_style_id,created_at,updated_at) "
                  "VALUES('c','s',1,0,3,1,1,1,1,'Original','done','builtin-tegas-kuning',?,?)", (now, now))
         self.client = TestClient(server.app, headers={"X-Klipku-Token": TOKEN})
+        self.addCleanup(db.close_all)
         self.addCleanup(self.client.close)
 
     def create(self, *choices):

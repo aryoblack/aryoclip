@@ -1,7 +1,7 @@
-"""Bangun arsip update cepat (hot-patch) Klipku-Patch-<versi>.zip + SHA256SUMS-patch.txt.
+"""Bangun arsip update cepat (hot-patch) AryoClip-Patch-<versi>.zip + SHA256SUMS-patch.txt.
 
 Berisi manifest.json, backend/*.py, backend/*.sql, dan ui/** (~150 KB) sehingga pengguna
-v1.5.0+ dapat memperbarui aplikasi dalam 1-2 detik tanpa mengunduh/menjalankan installer penuh.
+dapat memperbarui aplikasi dalam 1-2 detik tanpa mengunduh/menjalankan installer penuh.
 """
 import hashlib
 import json
@@ -21,7 +21,7 @@ def build_patch(version: str | None = None) -> tuple[Path, Path]:
     pkg = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     ver = (version or pkg["version"]).lstrip("vV")
     DIST.mkdir(parents=True, exist_ok=True)
-    zip_path = DIST / f"Klipku-Patch-{ver}.zip"
+    zip_path = DIST / f"AryoClip-Patch-{ver}.zip"
     sum_path = DIST / "SHA256SUMS-patch.txt"
 
     manifest = {
@@ -31,9 +31,13 @@ def build_patch(version: str | None = None) -> tuple[Path, Path]:
 
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         zf.writestr("manifest.json", json.dumps(manifest, indent=2) + "\n")
-        for p in sorted((ROOT / "backend").iterdir()):
-            if p.is_file() and p.suffix in (".py", ".sql"):
-                zf.write(p, f"backend/{p.name}")
+        for p in sorted((ROOT / "backend").rglob("*")):
+            if not p.is_file() or p.suffix not in (".py", ".sql"):
+                continue
+            rel = p.relative_to(ROOT / "backend").as_posix()
+            if "__pycache__" in rel:
+                continue
+            zf.write(p, f"backend/{rel}")
         ui_root = ROOT / "ui"
         for p in sorted(ui_root.rglob("*")):
             if not p.is_file():

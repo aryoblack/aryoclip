@@ -1,182 +1,140 @@
 <div align="center">
-  <img src="build/icon.png" alt="Klipku Logo" width="110" height="110" />
-  <h1>Klipku</h1>
+  <img src="build/icon.png" alt="AryoClip Logo" width="112" height="112" />
+  <h1>AryoClip</h1>
   <p>
-    <strong>Ubah video panjang jadi klip pendek siap upload (TikTok, Reels, YouTube Shorts) otomatis dengan AI.</strong><br/>
-    100% gratis, tanpa langganan, tanpa watermark paksa, jalan lokal di Windows atau macOS-mu.
+    <strong>AI-Powered Video Clipping Studio</strong><br/>
+    Ubah video panjang menjadi klip pendek siap upload (TikTok, Instagram Reels, YouTube Shorts) secara lokal dengan AI.<br/>
+    <sub>An Open Source Initiative by <strong>Aryo Coding</strong> · MIT Licensed</sub>
   </p>
 
   <p>
-    <a href="https://github.com/creative273/klipku/releases/latest">
-      <img src="https://img.shields.io/badge/Download-Windows%20x64%20(v1.5.0)-F5B301?style=for-the-badge&logo=windows&logoColor=140E00" alt="Download Windows x64" />
+    <a href="https://github.com/aryoblack/klipku/releases/latest">
+      <img src="https://img.shields.io/badge/Download-Windows%20x64-115E59?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows x64" />
     </a>
-    <a href="https://github.com/creative273/klipku/releases/latest">
-      <img src="https://img.shields.io/badge/Download-macOS%20arm64%20%2F%20x64%20(v1.5.0)-111827?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" />
+    <a href="https://github.com/aryoblack/klipku/releases/latest">
+      <img src="https://img.shields.io/badge/Download-macOS%20arm64%20%2F%20x64-0F172A?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" />
     </a>
-    <a href="https://www.youtube.com/@misterisia?sub_confirmation=1">
-      <img src="https://img.shields.io/badge/YouTube-@misterisia-EF4444?style=for-the-badge&logo=youtube&logoColor=white" alt="Subscribe YouTube @misterisia" />
+    <a href="https://www.youtube.com/@aryocoding?sub_confirmation=1">
+      <img src="https://img.shields.io/badge/YouTube-@aryocoding-EF4444?style=for-the-badge&logo=youtube&logoColor=white" alt="Subscribe YouTube @aryocoding" />
     </a>
-    <a href="https://saweria.co/rayacill">
+    <a href="https://saweria.co/aryocoding">
       <img src="https://img.shields.io/badge/Dukung-Saweria-14B8A6?style=for-the-badge&logo=buymeacoffee&logoColor=white" alt="Dukung via Saweria" />
     </a>
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Gratis-100%25%20Free-34D399?style=flat-square" alt="100% Free" />
-    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%2F%20macOS-0EA5E9?style=flat-square" alt="Windows / macOS" />
-    <img src="https://img.shields.io/badge/Transkrip-Online%20%26%20Offline-F59E0B?style=flat-square" alt="Online & Offline" />
+    <img src="https://img.shields.io/badge/License-MIT-115E59?style=flat-square" alt="MIT License" />
+    <img src="https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%20%7C%20Docker-0D9488?style=flat-square" alt="Platforms" />
+    <img src="https://img.shields.io/badge/AI-Groq%20%7C%20Gemini%20%7C%20OpenRouter%20%7C%20Local%20LLM-14B8A6?style=flat-square" alt="AI Providers" />
   </p>
 </div>
 
 <br/>
 
 <p align="center">
-  <img src="docs/screenshots/buat-klip.png" alt="Tampilan Utama Klipku — Buat Klip" width="92%" />
+  <img src="docs/screenshots/buat-klip.png" alt="AryoClip Studio Interface" width="92%" />
 </p>
 
 ---
 
-## Kenapa Pakai Klipku?
+## Tentang AryoClip
 
-Capek harus bayar langganan mahal tiap bulan atau kena watermark gede cuma buat motong video podcast, vlog, atau live gaming jadi klip pendek?
+**AryoClip** adalah aplikasi studio pemotong video berbasis AI yang berjalan lokal di komputer pengguna (Windows, macOS, atau container Web Lokal via Docker) tanpa biaya langganan dan tanpa watermark paksa.
 
-**Klipku** dirancang khusus buat kreator Indonesia (dan global) yang mau alur kerja **cepat, lokal, dan gratis**:
-
-- **Tempel Link atau Tarik File Video** — Mendukung link YouTube, TikTok, Instagram (via `yt-dlp`), atau langsung drag-and-drop file lokal (`MP4`, `MOV`, `MKV`, `WEBM`, `AVI`).
-- **AI + Heatmap Most Replayed YouTube** — Menggabungkan data grafik *Most Replayed* YouTube dengan analisis AI untuk menemukan momen paling ramai & utuh, lengkap dengan skor **Hook · Flow · Value** dan judul hook gaya AIDA.
-- **Fokus Momen AI & Mode Kompilasi (1 Klip)** — Minta AI mencari momen tertentu sesuai deskripsi (mis. *"kumpulan dia ngomong bahasa Indonesia"* atau *"semua momen marah"*), dan aktifkan **Gabung jadi 1 klip (Kompilasi)** agar semua potongan singkat sepanjang video otomatis dijahit menjadi 1 klip utuh.
-- **Mode Hook 5 Detik di Depan** — Taruh 5 detik momen paling klimaks/viral di awal klip, lalu otomatis sambung ke momen sebelumnya (mis. 5 dtk momen heboh + 25 dtk cerita sebelum kejadian) supaya penonton langsung berhenti scroll.
-- **Perpanjang / Pangkas Durasi di Editor (Semua Mode)** — Merasa potongan AI kurang panjang atau terlalu cepat selesai? Di Editor kamu bisa langsung tambah/kurangi awal & akhir klip (`±2s`, `±5s`, `±10s`, atau dari posisi video), atau atur tiap potongan kompilasi dengan subtitle & preview yang otomatis ikut sinkron.
-- **Transkrip Online Super Cepat atau 100% Offline** — Pakai **Groq Whisper** (gratis & kencang) atau jalankan **Faster-Whisper offline** langsung di CPU laptop tanpa internet dan tanpa API key.
-- **5 Format Klip + Auto Face Tracking** — Otomatis mengikuti wajah pembicara, bahkan otomatis membagi layar atas-bawah untuk shot 2 orang (podcast/wawancara).
-- **Mode Gaming: Auto Facecam & Crop Manual + Live Preview** — Deteksi kotak webcam otomatis *atau* pilih sendiri area **Facecam (atas)** dan **Gameplay (bawah)** dengan kotak geser/resize interaktif, rasio anti-gepeng, plus 1 klik terapkan ke semua klip dalam satu sesi.
-- **Caption Editor Word-by-Word** — 6 preset gaya caption siap pakai + buat preset warna/font/posisi sendiri, koreksi kata yang salah ketik, overlay judul hook di 3 detik awal, serta watermark logo/teks opsional.
-- **Aman & Praktis** — Semua proses render berjalan lokal dengan FFmpeg. API key disimpan aman di **Keychain (macOS) / Credential Manager (Windows)**, bukan di file teks. Update `yt-dlp` dan auto-update Klipku bisa langsung dari dalam Pengaturan.
-
-<p align="center">
-  <img src="docs/screenshots/gaming-crop.png" alt="Mode Crop Manual Format Gaming dengan Live Preview 9:16" width="92%" />
-  <br/>
-  <sub><i>Editor Klip — Mode Crop Manual untuk Gaming: atur sendiri kotak Facecam & Gameplay sambil melihat preview 9:16 secara langsung.</i></sub>
-</p>
+### Fitur Utama Saat Ini
+- **Import Fleksibel & Mode Batch:** Tempel link YouTube/TikTok/Instagram (`yt-dlp` + dukungan Cookies) dengan antrean multi-link (*Batch Mode*), atau tarik langsung file video lokal (`MP4`, `MOV`, `MKV`, `WEBM`, `AVI`).
+- **AI Highlight + YouTube Most Replayed Heatmap:** Menggabungkan analisis LLM dengan data grafik *Most Replayed* YouTube untuk memilih momen utuh, memberi skor **Hook · Flow · Value**, judul hook AIDA, serta **Caption Sosmed + Hashtag** otomatis.
+- **Mode Fokus Momen, Kompilasi & Hook 5 Detik:** Cari topik spesifik lewat prompt, jahit otomatis banyak potongan menjadi 1 video kompilasi, atau taruh 5 detik klimaks di awal klip.
+- **Transkripsi Online & 100% Offline:** Gunakan **Groq Whisper** super cepat atau jalankan **Faster-Whisper** lokal di CPU maupun **GPU CUDA** tanpa internet.
+- **Dukungan Provider AI Cloud & Lokal:** Mendukung **Groq**, **Google Gemini**, **OpenRouter**, serta endpoint lokal/custom (**Ollama**, **LM Studio**, **9Router**).
+- **5 Format Video, Smooth Panning & Active Speaker:** Mendukung `Face 9:16` (auto-follow, dynamic smooth panning, split 2 pembicara), `Gaming 9:16` (auto facecam & manual 2-box crop), `Blur BG 9:16`, `Square 1:1`, dan `Landscape 16:9` hingga resolusi **4K**, termasuk ekspor multi-varian sekaligus.
+- **Subtitle Studio & Ekspor Terpisah:** Word-by-word highlight (`libass`) dengan animasi `Pop` / `Bounce`, koreksi per kata, terjemahan subtitle AI (`ID`, `EN`, `MS`, `JA`, `KO`), serta unduh file **`.srt`** dan **`.ass`** terpisah.
+- **Hardware Encoding & Audio Studio:** Akselerasi GPU otomatis (`NVENC`, `QSV`, `AMF`, `VideoToolbox`) dengan fallback aman ke CPU (`libx264`), normalisasi audio `-14 LUFS`, serta musik latar (**BGM**) dengan *auto-ducking* (`sidechaincompress`).
+- **Penyimpanan Kredensial Aman:** API key disimpan di **Windows Credential Manager / macOS Keychain** (`keyring`), bukan di database atau file teks.
 
 ---
 
-## Format Klip yang Didukung
+## Teknologi
 
-| Format | Rasio | Cocok Untuk |
-| :--- | :---: | :--- |
-| **Face 9:16** | `9:16` | Podcast, talking head, wawancara. Otomatis mengikuti wajah & membagi 2 orang atas-bawah. |
-| **Gaming** | `9:16` | Live stream / gameplay. Facecam di atas (`25%–60%`), gameplay di bawah. Bisa **Face Track otomatis** atau **Crop Manual**. |
-| **Blur BG** | `9:16` | Video presentasi / sinematik yang ingin tetap tampil utuh dengan latar belakang blur. |
-| **Square** | `1:1` | Feed Instagram, Facebook, atau LinkedIn dengan auto face tracking. |
-| **Landscape** | `16:9` | Highlight YouTube biasa atau kompilasi video horizontal. |
-
-Resolusi output tersedia mulai dari **720p**, **1080p**, **2K**, hingga **4K**.
-
----
-
-## Cara Mulai dalam 3 Menit
-
-### 1. Download & Install
-Buka halaman **[Releases](https://github.com/creative273/klipku/releases/latest)** (atau tab **[Actions](https://github.com/creative273/klipku/actions)** untuk build terbaru). Semua mesin Python, FFmpeg, Deno, dan model deteksi wajah sudah ikut di dalam paket — tidak perlu install apa pun lagi.
-
-**Windows**
-1. Unduh **`Klipku-Setup-1.5.0-win-x64.exe`** lalu jalankan installer seperti biasa.
-2. > **Catatan Microsoft Edge & Windows SmartScreen:** Karena aplikasi ini gratis & open-source (belum menggunakan sertifikat *Code Signing* berbayar), browser/Windows mungkin menahan file `.exe` versi baru:
-   > - **Di Microsoft Edge** (*"isn't commonly downloaded"*): arahkan kursor ke file di daftar Downloads → klik ikon titik tiga **`...`** → **Keep** → **Show more** → **Keep anyway**.
-   > - **Saat installer dibuka** (*"Windows protected your PC"*): klik **More info** → **Run anyway**.
-
-**macOS (Apple Silicon / Intel)**
-1. Unduh **`Klipku-1.5.0-mac-arm64.dmg`** (Apple Silicon) atau **`Klipku-1.5.0-mac-x64.dmg`** (Intel). Tersedia juga file `.zip` sebagai alternatif.
-2. Buka DMG lalu seret **Klipku.app** ke folder **Applications**.
-3. > **Catatan Gatekeeper:** Build open-source ini belum di-notarisasi dengan sertifikat Developer ID berbayar. Jika macOS menolak membuka aplikasi, jalankan di Terminal: `xattr -dr com.apple.quarantine /Applications/Klipku.app`, lalu buka Klipku lagi. API key disimpan di **macOS Keychain**.
-
-### 2. Pasang API Key Gratis (Cukup Sekali)
-Buka menu **Pengaturan** di dalam Klipku:
-- **Paling Praktis (Direkomendasikan):** Buat API key gratis di [Groq Console](https://console.groq.com/keys), tempel di kolom Groq, lalu klik **Simpan**. Satu key Groq sudah bisa dipakai untuk **Transkrip Online** sekaligus **AI Pemilih Momen**.
-- **Alternatif AI lain:** Bisa juga menggunakan **Gemini** ([Google AI Studio](https://aistudio.google.com/apikey)) atau **OpenRouter** ([openrouter.ai/keys](https://openrouter.ai/keys)).
-- **Tanpa API Key untuk Transkrip:** Ubah mode transkrip ke **Offline** lalu unduh model `Small` (~480 MB) atau `Large v3 Turbo` (~1,6 GB) langsung dari Pengaturan.
-
-### 3. Buat Klip Pertamamu
-1. Tempel link YouTube/TikTok/Instagram **atau** tarik file video dari laptop ke halaman **Buat klip**.
-2. Pilih **Format** (`Face 9:16`, `Gaming`, dll.), **Gaya Caption**, dan opsional isi **Fokus momen AI** (atau aktifkan **Gabung jadi 1 klip** untuk kompilasi).
-3. Klik **Buat klip** dan tunggu progresnya selesai.
-4. Setelah jadi, kamu bisa klik **Edit** di kartu klip mana saja untuk memperpanjang/pangkas durasi, atur potongan kompilasi, edit teks caption, ganti judul hook dengan AI, atau atur **Crop Manual** untuk Gaming, lalu klik **Simpan & render**.
+| Layer | Teknologi |
+| :--- | :--- |
+| **Desktop Shell** | Electron (`contextIsolation: true`, `nodeIntegration: false`) |
+| **Frontend UI** | Vanilla HTML5, CSS3 (Deep Teal Studio Theme), Native ES Modules (`ui/js/`) |
+| **Backend API** | Python 3.11 + FastAPI + Uvicorn (`127.0.0.1` + per-session token + SSE) |
+| **Database** | SQLite 3 (`WAL` mode + non-destructive schema migrations) |
+| **AI & Vision** | Faster-Whisper, OpenCV YuNet ONNX, OpenAI-compatible LLM Providers |
+| **Video Engine** | FFmpeg + `libass` + `yt-dlp` + Deno |
 
 ---
 
-## Pertanyaan Umum (FAQ)
+## Instalasi & Penggunaan Cepat
 
-<details>
-<summary><b>Apakah Klipku benar-benar 100% gratis?</b></summary>
-<p>Ya! Klipku gratis dipakai tanpa batas jumlah klip dan tanpa watermark paksa. Kamu hanya memakai API key gratis milikmu sendiri (Groq / Gemini / OpenRouter), dan seluruh render video dilakukan lokal di komputermu.</p>
-</details>
+### 1. Pengguna Desktop (Installer)
+1. Unduh installer sesuai sistem operasi dari halaman **[Releases](https://github.com/aryoblack/klipku/releases/latest)**:
+   - Windows x64: `AryoClip-Setup-<versi>-win-x64.exe`
+   - macOS: `AryoClip-<versi>-mac-arm64.dmg` (Apple Silicon) atau `AryoClip-<versi>-mac-x64.dmg` (Intel)
+2. Buka menu **Pengaturan**:
+   - Isi API key gratis (**Groq** / **Gemini** / **OpenRouter**) **atau** arahkan provider **Lokal / Custom** ke Ollama / LM Studio / 9Router.
+   - Untuk transkrip tanpa internet, ubah mode **Transkrip** ke **Offline** lalu unduh model `Small` atau `Large v3 Turbo`.
+3. Tempel URL video atau pilih file lokal di halaman **Buat klip**, pilih format & gaya caption, lalu klik **Buat klip**.
 
-<details>
-<summary><b>Apakah butuh GPU / kartu grafis mahal?</b></summary>
-<p>Tidak. Klipku dirancang supaya tetap jalan di laptop biasa (CPU). Deteksi wajah memakai model ringan YuNet dan encode menggunakan FFmpeg <code>libx264</code>.</p>
-</details>
-
-<details>
-<summary><b>Kenapa download link YouTube tiba-tiba gagal?</b></summary>
-<p>YouTube sering memperbarui sistemnya. Buka <b>Pengaturan → Mesin aplikasi → Update yt-dlp</b>, lalu buka ulang Klipku. Biasanya langsung normal kembali.</p>
-</details>
-
-<details>
-<summary><b>Bagaimana cara update Klipku ke versi terbaru?</b></summary>
-<p>Klipku otomatis mengecek pembaruan saat dibuka (muncul notifikasi di sidebar kiri bawah), atau kamu bisa buka <b>Pengaturan → Mesin aplikasi → Cek versi terbaru</b>. Mulai <b>v1.5.0</b>, pembaruan fitur &amp; perbaikan bug menggunakan <b>Update cepat (~150 KB, terverifikasi SHA256)</b> — cukup klik <b>Update cepat → Restart sekarang</b> tanpa perlu unduh atau jalankan installer lagi! Installer penuh hanya diunduh otomatis bila ada perubahan besar pada mesin inti.</p>
-</details>
+### 2. Menjalankan via Docker (Web Lokal)
+```bash
+docker compose up -d --build
+```
+Buka [http://127.0.0.1:8765](http://127.0.0.1:8765) di browser. Data sesi, model offline, dan klip tersimpan pada volume Docker `aryoclip-data`. Untuk memuat API key otomatis saat start, set environment variable `ARYOCLIP_GROQ_API_KEY`, `ARYOCLIP_GEMINI_API_KEY`, atau `ARYOCLIP_OPENROUTER_API_KEY`.
 
 ---
 
-## Dukung Pengembangan Klipku
-
-Klipku dibagikan gratis untuk siapa pun yang terbantu. Kalau aplikasi ini bermanfaat buat kontenmu, kamu bisa bantu kasih semangat untuk update fitur berikutnya lewat:
-
-- **Subscribe YouTube:** [youtube.com/@misterisia](https://www.youtube.com/@misterisia?sub_confirmation=1)
-- **Traktir Seikhlasnya via Saweria:** [saweria.co/rayacill](https://saweria.co/rayacill)
-- **Kasih Star ⭐** di repo GitHub ini supaya makin banyak kreator yang nemu!
-
----
-
-## Untuk Developer (Build Sendiri)
-
-Klipku dibangun dengan arsitektur ringan tanpa framework berat:
-- **`electron/`** — Proses utama Electron + bridge IPC aman (`contextIsolation: true`).
-- **`backend/`** — Server lokal FastAPI (`127.0.0.1` + token acak per sesi), SQLite (`klipku.db`), pipeline `fetch → transcribe → detect → tracking → render` dengan `yt-dlp`, `faster-whisper`, OpenCV YuNet, dan FFmpeg/libass.
-- **`ui/`** — Antarmuka Vanilla HTML/CSS/JS bergaya *frosted glass*.
-- **`scripts/fetch-engine.ps1`** (Windows) / **`scripts/fetch-engine.sh`** (macOS) & **`.github/workflows/build.yml`** — Menyiapkan bundle Python, FFmpeg, Deno, model YuNet, font Google OFL, menjalankan smoke test, lalu membangun installer NSIS Windows x64 (`npm run dist`) atau DMG + ZIP macOS (`npm run dist:mac`).
+## Pengembangan & Build dari Source
 
 ```powershell
 # Windows (PowerShell):
-./scripts/fetch-engine.ps1
+.\scripts\fetch-engine.ps1
 npm ci
+npm start
+
+# Build installer Windows (.exe):
+Copy-Item backend\*.py, backend\*.sql engine\backend\ -Force
 npm run dist
 ```
 
 ```bash
-# macOS (Apple Silicon; build ini juga menghasilkan build/icon.icns):
+# macOS (Apple Silicon / Intel):
 ./scripts/make-icon.sh
 ./scripts/fetch-engine.sh
 npm ci
 npm run dist:mac:arm64
-# Intel: KLIPKU_ARCH=x64 ./scripts/fetch-engine.sh && npm run dist:mac:x64
-
-# Hasil: dist/Klipku-<versi>-mac-<arch>.dmg dan .zip
 ```
 
-> **npm 11:** jika `npm ci` melewati postinstall Electron, jalankan `npm install-scripts approve electron` lalu ulangi `npm ci`.
+Dokumentasi arsitektur dan audit lengkap tersedia di folder [`docs/`](docs/):
+- [Architecture Overview](docs/ARCHITECTURE.md)
+- [Feature Inventory](docs/FEATURE_INVENTORY.md)
+- [Audit Report](docs/AUDIT_REPORT.md)
+- [Dependency & License Audit](docs/DEPENDENCY_AUDIT.md)
+- [Security Audit](docs/SECURITY_AUDIT.md)
+- [Migration & Execution Plan](docs/MIGRATION_PLAN.md)
 
-## Menjalankan Klipku Web secara lokal dengan Docker
+---
 
-Dari root repo, jalankan:
+## Lisensi
 
-```bash
-docker compose up -d --build
-```
+AryoClip didistribusikan di bawah **[MIT License](LICENSE)**. Komponen pihak ketiga yang dibundel (termasuk FFmpeg di bawah GPLv3, Deno di bawah MIT, OpenCV YuNet di bawah Apache-2.0, dan Google Fonts di bawah SIL OFL-1.1) tunduk pada lisensi masing-masing sebagaimana didokumentasikan dalam **[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)**.
 
-Buka [http://127.0.0.1:8765](http://127.0.0.1:8765). Port hanya dipublikasikan di loopback host Docker. Untuk mengganti port, gunakan misalnya `KLIPKU_PORT=8766 docker compose up -d`.
+---
 
-- Tempel URL atau pilih file video dari browser. Setelah render, gunakan **Unduh MP4** di kartu klip.
-- Masukkan API key di **Pengaturan**. Key dari UI tersimpan di memori sampai container dimulai ulang. Untuk memuat key pada setiap start, ekspor `KLIPKU_GROQ_API_KEY`, `KLIPKU_GEMINI_API_KEY`, atau `KLIPKU_OPENROUTER_API_KEY` yang diperlukan sebelum menjalankan Compose. Mode transkrip offline tetap memakai API key provider untuk memilih momen.
-- Riwayat, model offline, dan klip tersimpan di volume Docker `klipku-data`. Hentikan layanan dengan `docker compose down`. Untuk memperbarui paket di image, jalankan `docker compose build --pull --no-cache`, lalu `docker compose up -d`.
+## Credits & Attribution
+
+AryoClip is developed by Aryo Coding and is based on the open-source project Klipku by creative273.
+
+This project contains original components and modifications made by Aryo Coding.
+
+Original project:
+https://github.com/creative273/klipku
+
+---
+
+## Dukung Aryo Coding
+
+- **Subscribe YouTube:** [youtube.com/@aryocoding](https://www.youtube.com/@aryocoding?sub_confirmation=1)
+- **Dukung via Saweria:** [saweria.co/aryocoding](https://saweria.co/aryocoding)
