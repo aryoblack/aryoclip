@@ -23,6 +23,12 @@ BUILTIN = [
     {"id": "builtin-satu-kata", "name": "Satu Kata", "font_family": "Archivo Black", "font_size": 128,
      "color": "#FFFFFF", "highlight_color": "#FFD400", "outline_color": "#000000", "outline_px": 7,
      "bold": 0, "uppercase": 1, "box": 0, "words_per_line": 1, "position_y": 0.66, "animation": "none"},
+    {"id": "builtin-karaoke-emas", "name": "Karaoke Emas", "font_family": "Anton", "font_size": 112,
+     "color": "#FFFFFF", "highlight_color": "#FACC15", "outline_color": "#000000", "outline_px": 6,
+     "bold": 0, "uppercase": 1, "box": 0, "words_per_line": 3, "position_y": 0.68, "animation": "karaoke"},
+    {"id": "builtin-studio-pill", "name": "Studio Pill", "font_family": "Poppins ExtraBold", "font_size": 82,
+     "color": "#FFFFFF", "highlight_color": "#14B8A6", "outline_color": "#0A1716", "outline_px": 14,
+     "bold": 0, "uppercase": 1, "box": 1, "words_per_line": 3, "position_y": 0.70, "animation": "pop"},
 ]
 
 FIELDS = ["name", "font_family", "font_size", "color", "highlight_color", "outline_color", "outline_px",

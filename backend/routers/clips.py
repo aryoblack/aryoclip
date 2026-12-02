@@ -485,8 +485,66 @@ def regenerate_social_caption_route(cid: str, body: TitleIn):
     return {"social_caption": cap}
 
 
+@router.post("/clips/{cid}/social-pack")
+def generate_social_pack(cid: str):
+    """Hasilkan paket caption + hashtag untuk YouTube Shorts, TikTok, dan Instagram Reels."""
+    import ai_providers
+    from proc import Job
+
+    c = db.one("SELECT * FROM clips WHERE id=?", (cid,))
+    if not c:
+        raise HTTPException(404, "klip tidak ada")
+    s = db.one("SELECT provider, model FROM sessions WHERE id=?", (c["session_id"],))
+    st = db.get_settings()
+    provider = st["provider"] or s["provider"]
+    model = st["model"] or s["model"]
+    title = c.get("hook_title") or "Klip Menarik"
+    text = " ".join((w.get("orig") or w.get("t") or "") for w in clip_words(cid)["words"])[:1500]
+    key = keys.get(provider)
+
+    fallback = {
+        "youtube_shorts": f"{title} #Shorts\n\nSimak poin pentingnya di video ini!\n#Shorts #YouTubeShorts #AryoClip",
+        "tiktok": f"{title} 👀 Setuju nggak sama poin ini? Tulis di komentar!\n#fyp #viral #edukasi #aryoclip",
+        "instagram_reels": f"{title}\n\nSimpan & bagikan ke temanmu yang butuh info ini.\n#reels #reelsindonesia #kontenkreator",
+    }
+    if not key and not ai_providers.get_provider(provider).spec.key_optional:
+        combined = (
+            f"[YouTube Shorts]\n{fallback['youtube_shorts']}\n\n"
+            f"[TikTok]\n{fallback['tiktok']}\n\n"
+            f"[Instagram Reels]\n{fallback['instagram_reels']}"
+        )
+        return {"platforms": fallback, "combined": combined, "source": "template"}
+
+    try:
+        prov = ai_providers.get_provider(provider)
+        raw = prov.chat(
+            model,
+            key,
+            "Balas JSON valid dengan kunci: youtube_shorts, tiktok, instagram_reels. "
+            "Masing-masing berisi caption singkat menarik dalam bahasa yang sama dengan transkrip beserta hashtag relevan.",
+            f"Judul: {title}\nTranskrip: {text}",
+            Job(),
+            json_mode=True,
+        )
+        parsed = json.loads(raw) if raw.strip().startswith("{") else {}
+        pack = {
+            "youtube_shorts": str(parsed.get("youtube_shorts") or fallback["youtube_shorts"]),
+            "tiktok": str(parsed.get("tiktok") or fallback["tiktok"]),
+            "instagram_reels": str(parsed.get("instagram_reels") or fallback["instagram_reels"]),
+        }
+    except Exception:  # noqa: BLE001
+        pack = fallback
+
+    combined = (
+        f"[YouTube Shorts]\n{pack['youtube_shorts']}\n\n"
+        f"[TikTok]\n{pack['tiktok']}\n\n"
+        f"[Instagram Reels]\n{pack['instagram_reels']}"
+    )
+    return {"platforms": pack, "combined": combined, "source": "ai"}
+
+
 @router.get("/clips/{cid}/subtitle")
-def export_subtitle(cid: str, fmt: Literal["srt", "ass", "vtt"] = "srt", offset_s: float = 0.0):
+def export_subtitle(cid: str, fmt: Literal["srt", "ass", "vtt"] = "srt", offset_s: float = 0.0, keywords: str = ""):
     from captions import build_ass, build_srt, build_vtt
     from fetch import safe_name
     from render import clip_segments, out_size
@@ -501,15 +559,25 @@ def export_subtitle(cid: str, fmt: Literal["srt", "ass", "vtt"] = "srt", offset_
     overrides = json.loads(c.get("caption_overrides") or "{}")
     segs = clip_segments(c, float(s["duration_s"]) if s and s.get("duration_s") else None)
     st = styles.get(c["caption_style_id"])
+    kw = [k.strip() for k in keywords.split(",") if k.strip()] or None
     if fmt == "ass":
         W, H = out_size(c["format"], c["resolution"])
-        content = build_ass(words, c["start_s"], c["end_s"], W, H, style=st, overrides=overrides, segments=segs)
+        content = build_ass(
+            words, c["start_s"], c["end_s"], W, H, style=st, overrides=overrides,
+            segments=segs, offset_s=offset_s, highlight_keywords=kw,
+        )
         media = "text/plain; charset=utf-8"
     elif fmt == "vtt":
-        content = build_vtt(words, c["start_s"], c["end_s"], style=st, overrides=overrides, segments=segs, offset_s=offset_s)
+        content = build_vtt(
+            words, c["start_s"], c["end_s"], style=st, overrides=overrides,
+            segments=segs, offset_s=offset_s, highlight_keywords=kw,
+        )
         media = "text/vtt; charset=utf-8"
     else:
-        content = build_srt(words, c["start_s"], c["end_s"], style=st, overrides=overrides, segments=segs, offset_s=offset_s)
+        content = build_srt(
+            words, c["start_s"], c["end_s"], style=st, overrides=overrides,
+            segments=segs, offset_s=offset_s, highlight_keywords=kw,
+        )
         media = "text/plain; charset=utf-8"
     fname = f"{c['rank']:02d} - {safe_name(c['hook_title'], 60)}.{fmt}"
     return Response(

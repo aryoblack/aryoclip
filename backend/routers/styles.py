@@ -31,7 +31,7 @@ class StyleIn(BaseModel):
 def _check_style(b: StyleIn):
     if b.font_family not in styles.FONT_FILES:
         raise HTTPException(400, "font tidak tersedia")
-    if b.animation not in ("none", "pop", "bounce"):
+    if b.animation not in ("none", "pop", "bounce", "karaoke"):
         raise HTTPException(400, "animasi tidak dikenal")
     for col in (b.color, b.highlight_color, b.outline_color):
         if not re.fullmatch(r"#[0-9A-Fa-f]{6}", col):

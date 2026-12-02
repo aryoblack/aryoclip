@@ -87,7 +87,7 @@ def group_words(words, max_words):
 
 def build_ass(words, clip_start, clip_end, width, height, style=None, overrides=None, positions=None,
               subtitles=True, title=None, title_y=0.10, watermark_text="", watermark_pos="tr",
-              watermark_opacity=0.85, segments=None):
+              watermark_opacity=0.85, segments=None, offset_s: float = 0.0, highlight_keywords=None):
     """words: transkrip penuh [{t,s,e}]. Kembalikan teks file ASS untuk satu klip.
 
     positions: [(s, e, y)] posisi vertikal caption (0..1) per rentang waktu klip.
@@ -158,22 +158,31 @@ def build_ass(words, clip_start, clip_end, width, height, style=None, overrides=
     if subtitles:
         max_w = max(1, int(st["words_per_line"] or 3))
         anim = (st.get("animation") or "none").lower()
+        kw = {k.strip().lower() for k in (highlight_keywords or []) if k and k.strip()} or None
         for g, hold in _iter_groups(words, segs, overrides, max_w):
             for wi, w in enumerate(g):
-                s = w["s"]
-                e = g[wi + 1]["s"] if wi + 1 < len(g) else hold
+                s = max(0.0, w["s"] + offset_s)
+                e = max(0.0, (g[wi + 1]["s"] if wi + 1 < len(g) else hold) + offset_s)
                 if e <= s:
                     continue
                 parts = []
                 for k, x in enumerate(g):
-                    txt = clean(x["t"].upper() if st["uppercase"] else x["t"])
+                    raw_tok = x["t"].upper() if st["uppercase"] else x["t"]
+                    txt = clean(raw_tok)
+                    is_kw = bool(kw and raw_tok.strip(".,!?;:\"'").lower() in kw)
                     if k == wi:
                         if anim == "pop":
                             parts.append(f"{{\\c{hi}\\fscx116\\fscy116\\t(0,80,\\fscx100\\fscy100)}}{txt}{{\\c{base}\\fscx100\\fscy100}}")
                         elif anim == "bounce":
                             parts.append(f"{{\\c{hi}\\fscx85\\fscy85\\t(0,60,\\fscx114\\fscy114)\\t(60,130,\\fscx100\\fscy100)}}{txt}{{\\c{base}\\fscx100\\fscy100}}")
+                        elif anim == "karaoke":
+                            parts.append(f"{{\\c{hi}\\fscx110\\fscy110\\t(0,70,\\fscx100\\fscy100)}}{txt}{{\\c{base}\\fscx100\\fscy100}}")
                         else:
                             parts.append(f"{{\\c{hi}}}{txt}{{\\c{base}}}")
+                    elif anim == "karaoke" and k < wi:
+                        parts.append(f"{{\\c{hi}}}{txt}{{\\c{base}}}")
+                    elif is_kw:
+                        parts.append(f"{{\\b1\\c{hi}}}{txt}{{\\b0\\c{base}}}")
                     else:
                         parts.append(txt)
                 text = " ".join(parts)

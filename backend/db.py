@@ -102,8 +102,23 @@ def _migrate(c):
     sc_cols = {r[1] for r in c.execute("PRAGMA table_info(caption_styles)")}
     if "animation" not in sc_cols:
         c.execute("ALTER TABLE caption_styles ADD COLUMN animation TEXT NOT NULL DEFAULT 'none'")
+    c.execute(
+        """CREATE TABLE IF NOT EXISTS youtube_uploads (
+          id             TEXT PRIMARY KEY,
+          clip_id        TEXT REFERENCES clips(id) ON DELETE SET NULL,
+          video_id       TEXT,
+          url            TEXT,
+          title          TEXT NOT NULL,
+          privacy_status TEXT NOT NULL DEFAULT 'private',
+          status         TEXT NOT NULL CHECK (status IN ('uploading','done','failed')),
+          error          TEXT,
+          created_at     TEXT NOT NULL
+        )"""
+    )
+    c.execute("CREATE INDEX IF NOT EXISTS yt_uploads_clip_idx ON youtube_uploads (clip_id, created_at DESC)")
     c.commit()
     _migrate_sessions_duration_check(c)
+    _migrate_caption_styles_anim_check(c)
 
 
 def _migrate_sessions_duration_check(c):
@@ -151,6 +166,49 @@ def _migrate_sessions_duration_check(c):
         c.execute("ALTER TABLE sessions_new RENAME TO sessions")
         c.execute("CREATE INDEX IF NOT EXISTS sessions_created_idx ON sessions (created_at DESC)")
         c.execute("CREATE INDEX IF NOT EXISTS sessions_stage_idx ON sessions (stage)")
+        c.commit()
+    except Exception:
+        c.rollback()
+        raise
+    finally:
+        c.execute("PRAGMA foreign_keys = ON")
+
+
+def _migrate_caption_styles_anim_check(c):
+    """Perluas CHECK constraint caption_styles.animation pada DB lama agar mendukung 'karaoke'."""
+    row_ = c.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='caption_styles'").fetchone()
+    if not row_ or not row_[0] or "'karaoke'" in row_[0] or "animation" not in row_[0]:
+        return
+    c.commit()
+    c.execute("PRAGMA foreign_keys = OFF")
+    try:
+        c.execute("BEGIN")
+        c.execute(
+            """CREATE TABLE caption_styles_new (
+              id              TEXT PRIMARY KEY,
+              name            TEXT NOT NULL UNIQUE,
+              builtin         INTEGER NOT NULL DEFAULT 0 CHECK (builtin IN (0,1)),
+              font_family     TEXT NOT NULL,
+              font_size       INTEGER NOT NULL CHECK (font_size BETWEEN 20 AND 200),
+              color           TEXT NOT NULL,
+              highlight_color TEXT NOT NULL,
+              outline_color   TEXT NOT NULL DEFAULT '#000000',
+              outline_px      INTEGER NOT NULL DEFAULT 4,
+              bold            INTEGER NOT NULL DEFAULT 1 CHECK (bold IN (0,1)),
+              uppercase       INTEGER NOT NULL DEFAULT 0 CHECK (uppercase IN (0,1)),
+              box             INTEGER NOT NULL DEFAULT 0 CHECK (box IN (0,1)),
+              words_per_line  INTEGER NOT NULL DEFAULT 0,
+              position_y      REAL NOT NULL DEFAULT 0.70 CHECK (position_y BETWEEN 0 AND 1),
+              animation       TEXT NOT NULL DEFAULT 'none' CHECK (animation IN ('none','pop','bounce','karaoke')),
+              created_at      TEXT NOT NULL,
+              updated_at      TEXT NOT NULL
+            )"""
+        )
+        old_cols = [r[1] for r in c.execute("PRAGMA table_info(caption_styles)")]
+        col_list = ", ".join(old_cols)
+        c.execute(f"INSERT INTO caption_styles_new ({col_list}) SELECT {col_list} FROM caption_styles")
+        c.execute("DROP TABLE caption_styles")
+        c.execute("ALTER TABLE caption_styles_new RENAME TO caption_styles")
         c.commit()
     except Exception:
         c.rollback()

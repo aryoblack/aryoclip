@@ -64,7 +64,7 @@ CREATE TABLE caption_styles (
   box             INTEGER NOT NULL DEFAULT 0 CHECK (box IN (0,1)),
   words_per_line  INTEGER NOT NULL DEFAULT 0, -- 0 = auto
   position_y      REAL NOT NULL DEFAULT 0.70 CHECK (position_y BETWEEN 0 AND 1),
-  animation       TEXT NOT NULL DEFAULT 'none' CHECK (animation IN ('none','pop','bounce')),
+  animation       TEXT NOT NULL DEFAULT 'none' CHECK (animation IN ('none','pop','bounce','karaoke')),
   created_at      TEXT NOT NULL,
   updated_at      TEXT NOT NULL
 );
@@ -127,3 +127,16 @@ CREATE TABLE settings (
   value       TEXT NOT NULL CHECK (json_valid(value)),
   updated_at  TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS youtube_uploads (
+  id             TEXT PRIMARY KEY,
+  clip_id        TEXT REFERENCES clips(id) ON DELETE SET NULL,
+  video_id       TEXT,
+  url            TEXT,
+  title          TEXT NOT NULL,
+  privacy_status TEXT NOT NULL DEFAULT 'private',
+  status         TEXT NOT NULL CHECK (status IN ('uploading','done','failed')),
+  error          TEXT,
+  created_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS yt_uploads_clip_idx ON youtube_uploads (clip_id, created_at DESC);

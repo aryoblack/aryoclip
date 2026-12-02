@@ -11,9 +11,10 @@ export function show(view) {
   if (view !== 'session' && view !== 'editor' && S.es) { S.es.close(); S.es = null; }
   if (view !== 'editor') { const v = $('ed-video'); if (v) v.pause(); }
   if (view === 'dashboard') hooks.loadDashboard?.();
+  if (view === 'discovery') hooks.loadDiscovery?.();
   if (view === 'queue') hooks.loadQueue?.();
   if (view === 'history') hooks.loadHistory?.();
-  if (view === 'settings') hooks.loadSettings?.();
+  if (view === 'settings') { hooks.loadSettings?.(); hooks.loadYoutubeStatus?.(); }
   if (view === 'create') hooks.refreshRunNote?.();
   document.querySelector('main').scrollTop = 0;
 }

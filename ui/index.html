@@ -28,6 +28,9 @@
   <button class="nav" data-view="create">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat klip
   </button>
+  <button class="nav" data-view="discovery">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Viral Radar
+  </button>
   <button class="nav" data-view="queue">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>Antrian <span id="queue-badge" class="nav-badge hidden">0</span>
   </button>
@@ -82,6 +85,50 @@
         <div id="dash-exports" class="dash-list"></div>
       </div>
     </div>
+  </section>
+
+  <!-- Viral Radar / Trending Discovery -->
+  <section id="view-discovery" class="view" aria-labelledby="disc-h">
+    <div class="row between">
+      <div>
+        <h1 id="disc-h">Viral Radar</h1>
+        <p class="sub" style="margin:4px 0 0">Temukan video yang sedang ramai per niche dan kirim 1-klik ke antrian klip.</p>
+      </div>
+      <div class="row">
+        <button id="disc-queue-selected" class="pri sm" type="button" disabled>Proses Terpilih</button>
+        <button id="disc-refresh-btn" class="ghost sm" type="button">Segarkan</button>
+      </div>
+    </div>
+
+    <div class="block mt">
+      <div id="disc-niches" class="disc-pills"></div>
+      <div class="row mt" style="align-items:center">
+        <input id="disc-new-label" type="text" placeholder="Nama niche baru (mis: Kuliner)" maxlength="40" style="width:200px" aria-label="Nama niche baru">
+        <input id="disc-new-query" class="grow" type="text" placeholder="Kata kunci pencarian niche (mis: review kuliner street food indonesia)" maxlength="120" aria-label="Kata kunci niche baru">
+        <button id="disc-add-niche" class="ghost sm" type="button">+ Tambah Niche</button>
+      </div>
+      <div class="row mt">
+        <input id="disc-q" class="grow" type="text" placeholder="Cari topik atau kata kunci viral (opsional)…" aria-label="Kata kunci viral">
+        <select id="disc-mindur" aria-label="Durasi minimal">
+          <option value="0">Semua durasi</option>
+          <option value="180" selected>Minimal 3 menit</option>
+          <option value="600">Minimal 10 menit</option>
+        </select>
+        <select id="disc-format" aria-label="Format klip default">
+          <option value="face916" selected>Face 9:16</option>
+          <option value="gaming916">Gaming</option>
+          <option value="blurbg916">Blur BG</option>
+          <option value="square">Square 1:1</option>
+          <option value="landscape">Landscape 16:9</option>
+        </select>
+        <button id="disc-search-btn" class="pri sm" type="button">Cari</button>
+      </div>
+      <div class="row mt">
+        <label class="switch"><input id="disc-clippable" type="checkbox" checked><span class="sw"></span>Hanya yang boleh di-clipping (Creative Commons CC BY)</label>
+      </div>
+    </div>
+
+    <div id="disc-grid" class="disc-grid mt"></div>
   </section>
 
   <!-- Antrian Pemrosesan -->
@@ -476,7 +523,10 @@
           <textarea id="ed-social" rows="3" maxlength="500" placeholder="Caption singkat siap upload + hashtag…" aria-label="Caption sosmed"></textarea>
           <div class="row between mt-s wrap">
             <button class="ghost sm" id="ed-social-copy" type="button">Salin caption</button>
-            <button class="ghost sm" id="ed-social-regen" type="button">Buat ulang AI</button>
+            <div class="row">
+              <button class="ghost sm" id="ed-social-regen" type="button">Buat ulang AI</button>
+              <button class="ghost sm" id="ed-social-pack" type="button">Pack YT/TikTok/IG</button>
+            </div>
           </div>
         </div>
         <div class="panel">
@@ -497,6 +547,7 @@
                 <option value="none">Tanpa animasi</option>
                 <option value="pop">Pop (membesar)</option>
                 <option value="bounce">Bounce (memantul)</option>
+                <option value="karaoke">Karaoke (warnai progresif)</option>
               </select></div>
               <label class="switch"><input type="checkbox" id="cs-upper"><span class="sw"></span>Huruf besar</label>
               <label class="switch"><input type="checkbox" id="cs-box"><span class="sw"></span>Kotak di belakang teks</label>
@@ -520,9 +571,16 @@
               </select>
               <button class="ghost sm" id="ed-tr-btn" type="button">Terjemahkan AI</button>
               <button class="ghost sm" id="ed-dl-srt" type="button">Unduh .srt</button>
+              <button class="ghost sm" id="ed-dl-vtt" type="button">Unduh .vtt</button>
               <button class="ghost sm" id="ed-dl-ass" type="button">Unduh .ass</button>
               <button class="ghost sm" id="ed-reset" type="button">Kembalikan semua</button>
             </div>
+          </div>
+          <div class="row mt">
+            <label class="row" style="font-size:12px;color:var(--muted)">Geser timing (dtk):
+              <input id="ed-sub-offset" type="number" step="0.1" min="-5" max="5" value="0" style="width:76px">
+            </label>
+            <input id="ed-sub-keywords" class="grow" type="text" placeholder="Highlight kata kunci saat ekspor (pisahkan koma, mis: ai, viral, gratis)" aria-label="Highlight kata kunci">
           </div>
           <p class="hint">Klik kata untuk lompat ke posisinya. Ubah kalau transkrip salah, kosongkan untuk menghapus.</p>
           <div class="words" id="ed-words"></div>
@@ -753,6 +811,20 @@
       </div>
       <table id="selftest-out"></table>
     </div>
+    <div class="panel" id="panel-youtube">
+      <h2>YouTube Auto-Upload (OAuth 2.0)</h2>
+      <p id="yt-oauth-status" class="hint">Memeriksa status akun YouTube…</p>
+      <div class="row mt">
+        <input id="yt-client-id" class="grow" type="text" placeholder="Google OAuth Client ID (Desktop App)" autocomplete="off">
+        <input id="yt-client-secret" class="grow" type="password" placeholder="Google OAuth Client Secret" autocomplete="off">
+      </div>
+      <div class="row mt">
+        <button class="ghost sm" id="yt-oauth-save" type="button">Simpan OAuth</button>
+        <button class="pri sm hidden" id="yt-oauth-connect" type="button">Hubungkan YouTube</button>
+        <button class="ghost sm hidden" id="yt-oauth-disconnect" type="button">Putuskan Akun</button>
+      </div>
+      <p class="hint mt">Gunakan kredensial <b>OAuth Client ID (Desktop App)</b> dari Google Cloud Console dengan YouTube Data API v3 aktif.</p>
+    </div>
     <div class="panel" id="panel-about">
       <h2>Tentang AryoClip</h2>
       <p><b>AryoClip</b> — <i>AI-Powered Video Clipping Studio</i> oleh <b>Aryo Coding</b>.</p>
@@ -803,6 +875,51 @@
     <div class="wl-foot">
       <button type="button" class="primary wl-enter" id="wl-enter" disabled>Klik YouTube atau Saweria dulu</button>
       <button type="button" class="wl-skip" id="wl-skip" disabled>Sudah subscribe? Lanjut dalam 5d…</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Upload ke YouTube -->
+<div id="yt-upload-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="yt-up-h">
+  <div class="modal-card">
+    <div class="row between">
+      <h2 id="yt-up-h">Upload ke YouTube</h2>
+      <button id="yt-up-close" class="ghost sm" type="button">Tutup</button>
+    </div>
+    <div class="mt">
+      <label class="lbl" for="yt-up-title">Judul Video (maks 100 karakter)</label>
+      <input id="yt-up-title" type="text" maxlength="100" style="width:100%">
+    </div>
+    <div class="mt">
+      <label class="lbl" for="yt-up-desc">Deskripsi &amp; Hashtag</label>
+      <textarea id="yt-up-desc" rows="4" style="width:100%"></textarea>
+    </div>
+    <div class="row mt">
+      <div class="grow">
+        <label class="lbl" for="yt-up-tags">Tags (pisahkan koma)</label>
+        <input id="yt-up-tags" type="text" style="width:100%">
+      </div>
+      <div>
+        <label class="lbl" for="yt-up-privacy">Privasi</label>
+        <select id="yt-up-privacy">
+          <option value="private">Private</option>
+          <option value="unlisted">Unlisted</option>
+          <option value="public">Public</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt">
+      <label class="lbl" for="yt-up-publish-at">Jadwal Tayang (opsional, hanya untuk Private)</label>
+      <input id="yt-up-publish-at" type="datetime-local">
+    </div>
+    <div class="row between mt" style="align-items:center">
+      <label class="switch"><input id="yt-up-with-thumb" type="checkbox" checked><span class="sw"></span>Pasang thumbnail saat upload</label>
+      <button id="yt-up-gen-thumb" class="ghost sm" type="button">Generate Thumbnail</button>
+    </div>
+    <img id="yt-up-thumb-img" class="hidden mt" alt="Preview Thumbnail" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
+    <p id="yt-up-result" class="hint ok hidden mt" style="cursor:pointer"></p>
+    <div class="row mt" style="justify-content:flex-end">
+      <button id="yt-up-submit" class="pri" type="button">Upload ke YouTube</button>
     </div>
   </div>
 </div>

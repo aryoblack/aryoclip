@@ -147,6 +147,7 @@ function clipCard(c, running) {
       c.social_caption ? el('button', { class: 'ghost sm', onclick: async () => {
         try { await navigator.clipboard.writeText(c.social_caption); toast('Caption sosmed disalin.'); } catch { toast('Gagal menyalin.', true); }
       } }, 'Salin caption') : null,
+      c.status === 'done' ? el('button', { class: 'ghost sm', onclick: () => hooks.openYoutubeModal?.(c) }, 'Upload YouTube') : null,
       c.status === 'failed' ? el('button', { class: 'ghost sm', disabled: running, onclick: () => rerenderClip(c) }, 'Render ulang') : null));
 }
 

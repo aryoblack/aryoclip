@@ -1404,3 +1404,111 @@ td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top
   .side { width: 184px; }
   .dash-grid { grid-template-columns: 1fr; }
 }
+
+/* ---------- Viral Radar / Trending Discovery ---------- */
+.disc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.disc-pill {
+  padding: 7px 13px;
+  border-radius: 99px;
+  font-size: 12.5px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.disc-pill:hover { color: var(--text); border-color: var(--line-2); }
+.disc-pill.on {
+  background: rgba(17, 94, 89, 0.45);
+  color: #99f6e4;
+  border-color: rgba(45, 212, 191, 0.45);
+}
+.disc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.disc-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--line);
+  box-shadow: var(--specular);
+}
+.disc-thumb-wrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #0a1414;
+  overflow: hidden;
+}
+.disc-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.disc-score {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(17, 94, 89, 0.9);
+  color: #99f6e4;
+  border: 1px solid rgba(94, 234, 212, 0.4);
+}
+.disc-dur {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+}
+.disc-pick {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(7, 14, 14, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  padding: 4px;
+  display: inline-flex;
+  cursor: pointer;
+}
+.disc-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+.disc-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.disc-meta { font-size: 12px; color: var(--muted); }
+.disc-reason { font-size: 11.5px; color: #5eead4; }
+@media (max-width: 1080px) {
+  .disc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .disc-grid { grid-template-columns: 1fr; }
+}

@@ -1084,12 +1084,29 @@ $('ed-social-regen').onclick = async () => {
   } catch (e) { toast(e.message, true); }
   b.disabled = false; b.textContent = 'Buat ulang AI';
 };
+$('ed-social-pack')?.addEventListener('click', async () => {
+  if (!ED.clip) return;
+  const b = $('ed-social-pack');
+  b.disabled = true; b.textContent = 'Membuat…';
+  try {
+    const r = await api(`/clips/${ED.clip.id}/social-pack`, { method: 'POST', body: '{}' });
+    $('ed-social').value = r.combined || '';
+    ED.clip.social_caption = r.combined || '';
+    toast('Pack caption YT/TikTok/IG dibuat.');
+  } catch (e) { toast(e.message, true); }
+  b.disabled = false; b.textContent = 'Pack YT/TikTok/IG';
+});
 function downloadSub(fmt) {
   if (!ED.clip) return;
-  const a = el('a', { href: media(`/clips/${ED.clip.id}/subtitle?fmt=${fmt}`), download: `clip.${fmt}` });
+  const off = Number($('ed-sub-offset')?.value || 0) || 0;
+  const kw = ($('ed-sub-keywords')?.value || '').trim();
+  const q = new URLSearchParams({ fmt, offset_s: String(off) });
+  if (kw) q.set('keywords', kw);
+  const a = el('a', { href: media(`/clips/${ED.clip.id}/subtitle?${q.toString()}`), download: `clip.${fmt}` });
   document.body.append(a); a.click(); a.remove();
 }
 $('ed-dl-srt').onclick = () => downloadSub('srt');
+$('ed-dl-vtt')?.addEventListener('click', () => downloadSub('vtt'));
 $('ed-dl-ass').onclick = () => downloadSub('ass');
 
 $('ed-save').onclick = () => edSave(false);
