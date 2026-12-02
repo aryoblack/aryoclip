@@ -29,10 +29,12 @@ from logging_util import get_logger, redact_secrets  # noqa: E402
 from routers import clips as clips_router  # noqa: E402
 from routers import dashboard as dashboard_router  # noqa: E402
 from routers import discovery as discovery_router  # noqa: E402
+from routers import narrate as narrate_router  # noqa: E402
 from routers import sessions as sessions_router  # noqa: E402
 from routers import settings as settings_router  # noqa: E402
 from routers import styles as styles_router  # noqa: E402
 from routers import system as system_router  # noqa: E402
+from routers import watchlist as watchlist_router  # noqa: E402
 from routers import youtube as youtube_router  # noqa: E402
 from variants import router as export_router  # noqa: E402
 
@@ -67,6 +69,8 @@ app.include_router(styles_router.router)
 app.include_router(dashboard_router.router)
 app.include_router(discovery_router.router)
 app.include_router(youtube_router.router)
+app.include_router(watchlist_router.router)
+app.include_router(narrate_router.router)
 app.include_router(export_router, tags=["Multi-Variant Exports"])
 
 app.add_middleware(

@@ -531,3 +531,96 @@ def list_youtube_uploads(clip_id: str | None = None):
             ).fetchall()
         ]
     return {"uploads": rows}
+
+
+_VIDEOS_URL = "https://www.googleapis.com/youtube/v3/videos"
+
+
+def _fetch_video_stats(video_ids: list[str], access_token: str) -> list[dict]:
+    if not video_ids:
+        return []
+    with httpx.Client(timeout=20) as client:
+        r = client.get(
+            _VIDEOS_URL,
+            params={"part": "statistics,snippet", "id": ",".join(video_ids[:50])},
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+    if r.status_code != 200:
+        raise RuntimeError(f"YouTube Analytics API error (HTTP {r.status_code})")
+    return list((r.json() or {}).get("items") or [])
+
+
+@router.get("/youtube/analytics")
+def youtube_analytics():
+    creds = _load_creds()
+    if not (creds.get("client_id") and creds.get("client_secret") and creds.get("refresh_token")):
+        return {
+            "connected": False,
+            "total_views": 0,
+            "total_likes": 0,
+            "total_comments": 0,
+            "videos": [],
+        }
+
+    rows = [
+        dict(r)
+        for r in db.conn().execute(
+            """SELECT DISTINCT video_id, title, url, created_at
+               FROM youtube_uploads
+               WHERE status='done' AND video_id IS NOT NULL AND video_id != ''
+               ORDER BY created_at DESC LIMIT 25"""
+        ).fetchall()
+    ]
+    if not rows:
+        return {
+            "connected": True,
+            "total_views": 0,
+            "total_likes": 0,
+            "total_comments": 0,
+            "videos": [],
+        }
+
+    try:
+        token = _refresh_access_token(creds)
+        items = _fetch_video_stats([r["video_id"] for r in rows], token)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "connected": True,
+            "error": redact_secrets(str(exc)),
+            "total_views": 0,
+            "total_likes": 0,
+            "total_comments": 0,
+            "videos": [],
+        }
+
+    stats_by_id = {str(it.get("id")): it for it in items}
+    videos = []
+    tot_v = tot_l = tot_c = 0
+    for r in rows:
+        vid = r["video_id"]
+        it = stats_by_id.get(vid) or {}
+        st = it.get("statistics") or {}
+        views = int(st.get("viewCount") or 0)
+        likes = int(st.get("likeCount") or 0)
+        comments = int(st.get("commentCount") or 0)
+        tot_v += views
+        tot_l += likes
+        tot_c += comments
+        videos.append(
+            {
+                "video_id": vid,
+                "title": ((it.get("snippet") or {}).get("title") or r["title"]),
+                "url": r["url"] or f"https://youtu.be/{vid}",
+                "views": views,
+                "likes": likes,
+                "comments": comments,
+            }
+        )
+    videos.sort(key=lambda x: x["views"], reverse=True)
+    return {
+        "connected": True,
+        "total_views": tot_v,
+        "total_likes": tot_l,
+        "total_comments": tot_c,
+        "videos": videos,
+    }

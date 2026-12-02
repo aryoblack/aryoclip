@@ -265,6 +265,7 @@ DEFAULT_SETTINGS = {
     "custom_base_url": "http://127.0.0.1:11434/v1",
     "video_encoder": "auto",
     "audio_normalize": True,
+    "audio_denoise": False,
     "whisper_device": "auto",
     "bgm": {"enabled": False, "volume": 0.18, "ducking": True},
 }

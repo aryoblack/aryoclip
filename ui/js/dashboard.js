@@ -1,4 +1,4 @@
-import { $, RUNNING, STAGE_LABEL, api, el, fmtDur, hooks, toast } from './core.js';
+import { $, K, RUNNING, STAGE_LABEL, api, el, fmtDur, hooks, toast } from './core.js';
 
 function statusBadge(status) {
   const isRun = RUNNING.includes(status);
@@ -116,6 +116,44 @@ export async function loadDashboard() {
   } catch (err) {
     toast(err.message || 'Gagal memuat dashboard', true);
   }
+  loadYoutubeAnalytics();
+}
+
+async function loadYoutubeAnalytics() {
+  const sum = $('dash-yt-summary');
+  const box = $('dash-yt-list');
+  if (!box) return;
+  try {
+    const data = await api('/youtube/analytics');
+    if (!data.connected) {
+      if (sum) sum.textContent = '';
+      box.replaceChildren(renderEmpty('Hubungkan akun YouTube di Pengaturan untuk melihat performa upload.', 'Pengaturan AI & YouTube', 'settings'));
+      return;
+    }
+    if (sum) {
+      sum.textContent = `${data.total_views || 0} views · ${data.total_likes || 0} likes · ${data.total_comments || 0} komentar`;
+    }
+    const vids = data.videos || [];
+    if (!vids.length) {
+      box.replaceChildren(renderEmpty('Belum ada klip yang diupload ke YouTube.', null, null));
+      return;
+    }
+    box.replaceChildren(
+      ...vids.slice(0, 5).map((v) =>
+        el(
+          'button',
+          { class: 'dash-row', type: 'button', onclick: () => K.openExternal(v.url) },
+          el(
+            'div',
+            { class: 'grow min0' },
+            el('div', { class: 'dash-row-title clamp1' }, v.title),
+            el('div', { class: 'dash-row-meta' }, `${v.views} views · ${v.likes} likes · ${v.comments} komentar`),
+          ),
+          el('span', { class: 'badge-pill ok' }, 'YouTube ↗'),
+        ),
+      ),
+    );
+  } catch { /* abaikan */ }
 }
 
 $('dash-new-btn')?.addEventListener('click', () => hooks.show?.('create'));

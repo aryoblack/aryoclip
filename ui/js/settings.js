@@ -335,6 +335,7 @@ export async function loadSettings() {
   $('custom-llm-box').classList.toggle('hidden', st.settings.provider !== 'custom');
   $('video-encoder').value = st.settings.video_encoder || 'auto';
   $('audio-norm').checked = st.settings.audio_normalize !== false;
+  if ($('audio-denoise')) $('audio-denoise').checked = Boolean(st.settings.audio_denoise);
   if (st.settings.hwaccel) {
     $('hw-status').textContent = `· Terdeteksi: ${st.settings.hwaccel.preferred_label}`;
   }
@@ -418,7 +419,7 @@ $('video-encoder').onchange = async () => {
   catch (e) { toast(e.message, true); }
 };
 $('audio-norm').onchange = async () => {
-  try { await api('/settings', { method: 'PUT', body: { audio_normalize: $('audio-norm').checked } }); toast('Pengaturan audio disimpan.'); }
+  try { await api('/settings', { method: 'PUT', body: { audio_normalize: $('audio-norm').checked, audio_denoise: Boolean($('audio-denoise')?.checked) } }); toast('Pengaturan audio disimpan.'); }
   catch (e) { toast(e.message, true); }
 };
 $('model').addEventListener('change', async () => {

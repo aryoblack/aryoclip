@@ -485,8 +485,13 @@ def render_clip(src: Path, src_w, src_h, clip: dict, words, out_path: Path, work
 
     graph, extra_inputs = overlay_graph(graph, wm_idx, clip, words, W, H, work, style, watermark, cap_pos, segs)
     st = _render_settings()
+    audio_filters = []
+    if st.get("audio_denoise", False):
+        audio_filters.append("highpass=f=80,afftdn=nf=-25")
     if st.get("audio_normalize", True) and dur >= 2.0:
-        norm = "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000"
+        audio_filters.append("loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000")
+    if audio_filters:
+        norm = ",".join(audio_filters)
         if audio_map == "[aout]":
             graph = graph.replace("[aout];", f"[aout_raw];[aout_raw]{norm}[aout];", 1)
         else:

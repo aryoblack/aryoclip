@@ -40,6 +40,7 @@ class SettingsIn(BaseModel):
     whisper_device: str | None = None
     video_encoder: str | None = None
     audio_normalize: bool | None = None
+    audio_denoise: bool | None = None
     custom_base_url: str | None = None
     watermark: WatermarkIn | None = None
     bgm: BgmIn | None = None

@@ -2,6 +2,7 @@ import { $, CREATOR, K, S, api, hooks, isWeb, toast } from './core.js';
 import { pollActive } from './nav.js';
 import './dashboard.js';
 import './discovery.js';
+import './narrate.js';
 import './queue.js';
 import './youtube.js';
 import { refreshRunNote, updateMoreSummary } from './create.js';

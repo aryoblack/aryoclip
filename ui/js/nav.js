@@ -12,6 +12,7 @@ export function show(view) {
   if (view !== 'editor') { const v = $('ed-video'); if (v) v.pause(); }
   if (view === 'dashboard') hooks.loadDashboard?.();
   if (view === 'discovery') hooks.loadDiscovery?.();
+  if (view === 'narrate') hooks.loadNarrate?.();
   if (view === 'queue') hooks.loadQueue?.();
   if (view === 'history') hooks.loadHistory?.();
   if (view === 'settings') { hooks.loadSettings?.(); hooks.loadYoutubeStatus?.(); }

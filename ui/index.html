@@ -31,6 +31,9 @@
   <button class="nav" data-view="discovery">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Viral Radar
   </button>
+  <button class="nav" data-view="narrate">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Narasi Hening
+  </button>
   <button class="nav" data-view="queue">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>Antrian <span id="queue-badge" class="nav-badge hidden">0</span>
   </button>
@@ -85,6 +88,14 @@
         <div id="dash-exports" class="dash-list"></div>
       </div>
     </div>
+
+    <div class="block mt">
+      <div class="row between">
+        <h2>Performa YouTube</h2>
+        <span id="dash-yt-summary" class="hint"></span>
+      </div>
+      <div id="dash-yt-list" class="dash-list"></div>
+    </div>
   </section>
 
   <!-- Viral Radar / Trending Discovery -->
@@ -129,6 +140,72 @@
     </div>
 
     <div id="disc-grid" class="disc-grid mt"></div>
+
+    <div class="block mt">
+      <div class="row between">
+        <div>
+          <h2>Channel Watchlist (Auto-Clipper)</h2>
+          <p class="hint" style="margin:2px 0 0">Pantau channel favorit/CC-BY dan masukkan video baru ke antrian secara otomatis.</p>
+        </div>
+        <button id="wl-check-btn" class="pri sm" type="button">Cek Video Baru Sekarang</button>
+      </div>
+      <div class="row mt">
+        <input id="wl-ch-name" type="text" placeholder="Nama channel (mis: Podcast AI)" maxlength="80" style="width:200px">
+        <input id="wl-ch-url" class="grow" type="url" placeholder="https://www.youtube.com/@namachannel">
+        <button id="wl-add-btn" class="ghost sm" type="button">+ Tambah Channel</button>
+      </div>
+      <div id="wl-list" class="dash-list mt"></div>
+    </div>
+  </section>
+
+  <!-- Narasi Video Hening (AI Voiceover + Subtitle) -->
+  <section id="view-narrate" class="view" aria-labelledby="nar-h">
+    <div>
+      <h1 id="nar-h">Narasi Video Hening</h1>
+      <p class="sub" style="margin:4px 0 0">Ubah rekaman layar tanpa suara menjadi video bernarasi AI lengkap dengan suara dan subtitle otomatis.</p>
+    </div>
+
+    <div class="block mt">
+      <div class="row between">
+        <div class="row">
+          <button id="nar-pick" class="ghost sm" type="button">Pilih Video Hening</button>
+          <span id="nar-file-name" class="hint">Belum ada file dipilih</span>
+        </div>
+        <select id="nar-lang" aria-label="Bahasa narasi">
+          <option value="id" selected>Bahasa Indonesia</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="row mt">
+        <input id="nar-topic" class="grow" type="text" placeholder="Topik / konteks rekaman (opsional, mis: Tutorial deploy FastAPI ke Docker)">
+        <button id="nar-gen-script" class="pri sm" type="button">1. Buat Naskah AI dari Video</button>
+      </div>
+      <div class="mt">
+        <label class="lbl" for="nar-script">Naskah Voiceover (bisa diedit sebelum generate suara)</label>
+        <textarea id="nar-script" rows="4" style="width:100%" placeholder="Klik 'Buat Naskah AI dari Video' atau tulis naskah narasi Anda di sini…"></textarea>
+      </div>
+      <div class="row between mt">
+        <div class="row">
+          <select id="nar-aspect" aria-label="Format video">
+            <option value="9:16" selected>9:16 Blur BG (Shorts/Reels)</option>
+            <option value="16:9">16:9 Landscape (YouTube)</option>
+          </select>
+          <select id="nar-style" aria-label="Gaya subtitle"></select>
+        </div>
+        <button id="nar-render-btn" class="pri" type="button">2. Generate Suara &amp; Render Video</button>
+      </div>
+    </div>
+
+    <div id="nar-result" class="block hidden mt">
+      <div class="row between">
+        <h2>Hasil Video Narasi</h2>
+        <div class="row">
+          <a id="nar-dl-srt" class="ghost sm" download="narasi.srt">Unduh .srt</a>
+          <a id="nar-dl-mp4" class="pri sm" download="narasi.mp4">Unduh .mp4</a>
+        </div>
+      </div>
+      <video id="nar-preview" class="mt" controls style="width:100%;max-height:420px;border-radius:12px;background:#000"></video>
+    </div>
   </section>
 
   <!-- Antrian Pemrosesan -->
@@ -749,6 +826,7 @@
         </div>
         <div style="display:flex;align-items:flex-end;padding-bottom:6px">
           <label class="switch"><input type="checkbox" id="audio-norm" checked><span class="sw"></span>Normalisasi audio (-14 LUFS)</label>
+          <label class="switch"><input type="checkbox" id="audio-denoise"><span class="sw"></span>Kurangi noise suara (Studio Denoise)</label>
         </div>
       </div>
       <p class="hint">Hardware encoder mempercepat render 1080p/4K secara signifikan dan otomatis fallback ke CPU bila gagal.</p>

@@ -225,3 +225,87 @@ $('disc-q')?.addEventListener('keydown', (ev) => {
 });
 
 hooks.loadDiscovery = loadDiscovery;
+
+
+async function loadWatchlists() {
+  const box = $('wl-list');
+  if (!box) return;
+  try {
+    const data = await api('/watchlist');
+    const items = data.channels || [];
+    if (!items.length) {
+      box.replaceChildren(el('div', { class: 'empty-state' }, el('p', {}, 'Belum ada channel di watchlist.')));
+      return;
+    }
+    box.replaceChildren(
+      ...items.map((ch) =>
+        el(
+          'div',
+          { class: 'dash-row' },
+          el(
+            'div',
+            { class: 'grow min0' },
+            el('div', { class: 'dash-row-title clamp1' }, ch.name),
+            el('div', { class: 'dash-row-meta clamp1' }, `${ch.channel_url}${ch.last_checked_at ? ` · dicek ${ch.last_checked_at}` : ''}`),
+          ),
+          el(
+            'button',
+            {
+              class: 'ghost sm',
+              type: 'button',
+              onclick: async () => {
+                await api(`/watchlist/${ch.id}`, { method: 'DELETE' });
+                toast('Channel dihapus dari watchlist');
+                loadWatchlists();
+              },
+            },
+            'Hapus',
+          ),
+        ),
+      ),
+    );
+  } catch { /* abaikan */ }
+}
+
+$('wl-add-btn')?.addEventListener('click', async () => {
+  const name = ($('wl-ch-name')?.value || '').trim();
+  const channel_url = ($('wl-ch-url')?.value || '').trim();
+  if (!name || !channel_url) return toast('Isi nama dan URL channel YouTube', true);
+  try {
+    await api('/watchlist', { method: 'POST', body: JSON.stringify({ name, channel_url }) });
+    if ($('wl-ch-name')) $('wl-ch-name').value = '';
+    if ($('wl-ch-url')) $('wl-ch-url').value = '';
+    toast('Channel ditambahkan ke watchlist');
+    loadWatchlists();
+  } catch (err) {
+    toast(err.message || 'Gagal menambah channel', true);
+  }
+});
+
+$('wl-check-btn')?.addEventListener('click', async () => {
+  const btn = $('wl-check-btn');
+  btn.disabled = true;
+  btn.textContent = 'Mengecek…';
+  try {
+    const res = await api('/watchlist/check', { method: 'POST' });
+    const count = (res.queued_urls || []).length;
+    if (count > 0) {
+      hooks.pollActive?.();
+      toast(`${count} video baru masuk antrian!`);
+    } else {
+      toast(`Selesai mengecek ${res.checked || 0} channel (belum ada video baru).`);
+    }
+    loadWatchlists();
+  } catch (err) {
+    toast(err.message || 'Gagal mengecek watchlist', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Cek Video Baru Sekarang';
+  }
+});
+
+const _origLoadDisc = hooks.loadDiscovery;
+hooks.loadDiscovery = async (refresh = false) => {
+  await _origLoadDisc?.(refresh);
+  loadWatchlists();
+};
