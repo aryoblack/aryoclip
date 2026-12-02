@@ -726,8 +726,8 @@ pre {
 .clip .title { font-weight: 600; line-height: 1.38; padding: 0 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .clip .meta { color: var(--muted); font-size: 12px; padding: 0 2px; }
 .clip .sub { color: var(--faint); font-size: 12px; padding: 0 2px; }
-.clip .actions { display: flex; gap: 6px; margin-top: auto; padding-top: 2px; }
-.clip .actions .primary { flex: 1; }
+.clip .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.clip .actions > * { flex: 1 1 calc(50% - 6px); min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clip.failed { border-color: rgba(251, 113, 133, 0.30); }
 .state-err { color: var(--bad); }
 
