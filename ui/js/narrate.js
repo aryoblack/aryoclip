@@ -1,24 +1,44 @@
 import { $, K, api, hooks, isWeb, media, toast } from './core.js';
 
 let pickedFile = null;
+let pickedAudio = null;
 let stylesLoaded = false;
+let voicesLoaded = false;
 
 async function ensureNarrateReady() {
-  if (stylesLoaded) return;
-  const sel = $('nar-style');
-  if (!sel) return;
-  try {
-    const list = await api('/caption-styles');
-    sel.replaceChildren();
-    for (const s of list || []) {
-      const opt = document.createElement('option');
-      opt.value = s.id;
-      opt.textContent = s.name;
-      if (s.id === 'builtin-karaoke-emas') opt.selected = true;
-      sel.append(opt);
+  if (!stylesLoaded) {
+    const sel = $('nar-style');
+    if (sel) {
+      try {
+        const list = await api('/caption-styles');
+        sel.replaceChildren();
+        for (const s of list || []) {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          if (s.id === 'builtin-karaoke-emas') opt.selected = true;
+          sel.append(opt);
+        }
+        stylesLoaded = true;
+      } catch { /* abaikan */ }
     }
-    stylesLoaded = true;
-  } catch { /* abaikan */ }
+  }
+  if (!voicesLoaded) {
+    const vsel = $('nar-voice');
+    if (vsel) {
+      try {
+        const res = await api('/narrate/voices');
+        vsel.replaceChildren();
+        for (const v of res.voices || []) {
+          const opt = document.createElement('option');
+          opt.value = v.id;
+          opt.textContent = v.label;
+          vsel.append(opt);
+        }
+        voicesLoaded = true;
+      } catch { /* abaikan */ }
+    }
+  }
 }
 
 async function resolveVideoPath() {
@@ -31,6 +51,32 @@ async function resolveVideoPath() {
   const data = await res.json();
   return data.path;
 }
+
+async function resolveAudioPath() {
+  if (!pickedAudio) return null;
+  if (!isWeb || typeof pickedAudio === 'string') return pickedAudio;
+  const fd = new FormData();
+  fd.append('file', pickedAudio);
+  const res = await fetch('/api/web-upload/audio', { method: 'POST', body: fd });
+  if (!res.ok) throw new Error('Gagal mengunggah file suara ke server lokal');
+  const data = await res.json();
+  return data.path;
+}
+
+$('nar-pick-audio')?.addEventListener('click', async () => {
+  const f = await K.pickAudio();
+  if (!f) return;
+  pickedAudio = f;
+  const name = typeof f === 'string' ? f.split(/[/\\]/).pop() : f.name;
+  if ($('nar-audio-name')) $('nar-audio-name').textContent = `Suara sendiri: ${name}`;
+  $('nar-clear-audio')?.classList.remove('hidden');
+});
+
+$('nar-clear-audio')?.addEventListener('click', () => {
+  pickedAudio = null;
+  if ($('nar-audio-name')) $('nar-audio-name').textContent = 'Pakai suara AI di atas';
+  $('nar-clear-audio')?.classList.add('hidden');
+});
 
 $('nar-pick')?.addEventListener('click', async () => {
   const f = await K.pickVideo();
@@ -49,11 +95,11 @@ $('nar-gen-script')?.addEventListener('click', async () => {
     pickedFile = file_path;
     const res = await api('/narrate/script', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         file_path,
         topic: $('nar-topic')?.value || '',
         language: $('nar-lang')?.value || 'id',
-      }),
+      },
     });
     $('nar-script').value = res.script || '';
     toast(`Naskah dibuat dari ${res.frames_used || 0} frame video (${res.duration_s}s).`);
@@ -65,24 +111,55 @@ $('nar-gen-script')?.addEventListener('click', async () => {
   }
 });
 
+$('nar-sample-btn')?.addEventListener('click', async () => {
+  const btn = $('nar-sample-btn');
+  btn.disabled = true;
+  btn.textContent = 'Memuat suara…';
+  try {
+    const res = await api('/narrate/sample', {
+      method: 'POST',
+      body: {
+        text: ($('nar-script')?.value || '').trim(),
+        language: $('nar-lang')?.value || 'id',
+        voice: $('nar-voice')?.value || null,
+      },
+    });
+    const au = $('nar-sample-audio');
+    if (au) {
+      au.src = media(res.audio_url);
+      au.classList.remove('hidden');
+      au.play().catch(() => {});
+    }
+  } catch (err) {
+    toast(err.message || 'Gagal membuat sample suara', true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Dengar Sample';
+  }
+});
+
 $('nar-render-btn')?.addEventListener('click', async () => {
   const script = ($('nar-script')?.value || '').trim();
-  if (!script) return toast('Isi atau buat naskah narasi terlebih dahulu', true);
+  if (!pickedAudio && !script) return toast('Isi naskah narasi atau upload suara sendiri terlebih dahulu', true);
   const btn = $('nar-render-btn');
   btn.disabled = true;
   btn.textContent = 'Membuat suara & render…';
   try {
     const file_path = await resolveVideoPath();
     pickedFile = file_path;
+    const audio_path = await resolveAudioPath();
+    if (audio_path) pickedAudio = audio_path;
     const res = await api('/narrate/render', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         file_path,
         script,
+        audio_path,
         language: $('nar-lang')?.value || 'id',
+        voice: $('nar-voice')?.value || null,
         aspect: $('nar-aspect')?.value || '9:16',
         style_id: $('nar-style')?.value || null,
-      }),
+      },
     });
     const vid = $('nar-preview');
     const outBox = $('nar-result');

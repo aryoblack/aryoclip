@@ -5,83 +5,15 @@
   "description": "AryoClip — AI-Powered Video Clipping Studio by Aryo Coding",
   "author": "Aryo Coding",
   "license": "MIT",
-  "main": "electron/main.js",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis --x64 --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
-    "dist:mac:arm64": "electron-builder --mac --arm64 --publish never",
-    "dist:mac:x64": "electron-builder --mac --x64 --publish never",
+    "start": "tauri dev",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "build": "tauri build",
     "engine:mac": "bash scripts/fetch-engine.sh"
   },
   "devDependencies": {
-    "electron": "^45.5.0",
-    "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.aryocoding.aryoclip",
-    "productName": "AryoClip",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "electron/**",
-      "ui/**",
-      "package.json",
-      "LICENSE",
-      "THIRD-PARTY-NOTICES.md"
-    ],
-    "extraResources": [
-      {
-        "from": "engine",
-        "to": "engine",
-        "filter": [
-          "**/*",
-          "!**/__pycache__/**"
-        ]
-      }
-    ],
-    "asar": true,
-    "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "AryoClip-Setup-${version}-win-x64.${ext}",
-      "icon": "build/icon.ico"
-    },
-    "mac": {
-      "target": [
-        "dmg",
-        "zip"
-      ],
-      "artifactName": "AryoClip-${version}-mac-${arch}.${ext}",
-      "icon": "build/icon.icns",
-      "category": "public.app-category.video",
-      "identity": null
-    },
-    "dmg": {
-      "title": "AryoClip ${version}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowElevation": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "runAfterFinish": true,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico"
-    }
-  },
-  "allowScripts": {
-    "electron@45.5.0": true
+    "@tauri-apps/cli": "^2.9.6"
   }
 }

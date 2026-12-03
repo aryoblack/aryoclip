@@ -47,10 +47,42 @@ def make_narration_script(body: NarrateScriptIn):
     return {"script": script, "duration_s": round(dur, 1), "frames_used": len(frames)}
 
 
+class NarrateSampleIn(BaseModel):
+    text: str = ""
+    language: Literal["id", "en"] = "id"
+    voice: str | None = None
+
+
+@router.get("/narrate/voices")
+def get_narrate_voices():
+    return {"voices": narrator.list_tts_voices()}
+
+
+@router.post("/narrate/sample")
+def make_narrate_sample(body: NarrateSampleIn):
+    sample_text = (body.text or "").strip()
+    if not sample_text:
+        sample_text = (
+            "Halo, ini adalah contoh suara narasi otomatis dari AryoClip."
+            if body.language == "id"
+            else "Hello, this is a voice narration sample from AryoClip."
+        )
+    sample_text = " ".join(sample_text.split()[:25])
+    sid = db.new_id()[:8]
+    out_dir = _narrate_dir()
+    with tempfile.TemporaryDirectory(prefix="aryoclip-sample-") as td:
+        audio = narrator.synthesize_tts(sample_text, Path(td), language=body.language, voice=body.voice)
+        target = out_dir / f"sample_{sid}{audio.suffix}"
+        target.write_bytes(audio.read_bytes())
+    return {"audio_url": f"/narrate/audio/{target.name}", "voice": body.voice}
+
+
 class NarrateRenderIn(BaseModel):
     file_path: str
-    script: str
+    script: str = ""
+    audio_path: str | None = None
     language: Literal["id", "en"] = "id"
+    voice: str | None = None
     aspect: Literal["9:16", "16:9"] = "9:16"
     style_id: str | None = None
 
@@ -59,10 +91,12 @@ class NarrateRenderIn(BaseModel):
 def render_narration(body: NarrateRenderIn):
     src = _check_video_path(body.file_path)
     script = (body.script or "").strip()
-    if not script:
-        raise HTTPException(400, "Naskah narasi tidak boleh kosong")
+    custom_audio = _check_video_path(body.audio_path) if (body.audio_path or "").strip() else None
+    if not custom_audio and not script:
+        raise HTTPException(400, "Isi naskah narasi atau pilih file suara sendiri")
 
-    st_id = body.style_id or db.get_settings().get("caption_style_id") or styles.DEFAULT_ID
+    st_cfg = db.get_settings()
+    st_id = body.style_id or st_cfg.get("caption_style_id") or styles.DEFAULT_ID
     style = styles.get(st_id) or styles.get(styles.DEFAULT_ID)
     job_id = db.new_id()[:8]
     out_dir = _narrate_dir()
@@ -72,9 +106,31 @@ def render_narration(body: NarrateRenderIn):
     with tempfile.TemporaryDirectory(prefix="aryoclip-nar-") as td:
         td_path = Path(td)
         try:
-            audio_path = narrator.synthesize_tts(script, td_path / "tts", language=body.language)
-            audio_dur = narrator.probe_duration(audio_path)
-            words = narrator.build_timed_words(script, audio_dur)
+            if custom_audio:
+                audio_path = custom_audio
+                audio_dur = narrator.probe_duration(audio_path)
+                words = []
+                try:
+                    import whisper_local  # noqa: PLC0415
+                    from proc import Job  # noqa: PLC0415
+
+                    tr = whisper_local.transcribe_offline(
+                        audio_path,
+                        audio_dur,
+                        st_cfg.get("whisper_model") or "small",
+                        body.language,
+                        Job(),
+                        lambda *a: None,
+                    )
+                    words = tr.get("words") or []
+                except Exception:  # noqa: BLE001
+                    words = []
+                if not words and script:
+                    words = narrator.build_timed_words(script, audio_dur)
+            else:
+                audio_path = narrator.synthesize_tts(script, td_path / "tts", language=body.language, voice=body.voice)
+                audio_dur = narrator.probe_duration(audio_path)
+                words = narrator.build_timed_words(script, audio_dur)
             _, srt_text = narrator.render_narrated_video(
                 src, audio_path, words, out_mp4, td_path / "work", style=style, aspect=body.aspect
             )
@@ -102,6 +158,13 @@ def _safe_narrated_file(fname: str) -> Path:
 @router.get("/narrate/video/{fname}")
 def get_narrated_video(fname: str):
     return FileResponse(_safe_narrated_file(fname), media_type="video/mp4")
+
+
+@router.get("/narrate/audio/{fname}")
+def get_narrated_audio(fname: str):
+    p = _safe_narrated_file(fname)
+    media = "audio/mpeg" if p.suffix.lower() == ".mp3" else "audio/wav"
+    return FileResponse(p, media_type=media)
 
 
 @router.get("/narrate/srt/{fname}")

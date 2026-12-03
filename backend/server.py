@@ -75,9 +75,9 @@ app.include_router(export_router, tags=["Multi-Variant Exports"])
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["null", "file://"],
-    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE"],
-    allow_headers=["X-AryoClip-Token", "X-Klipku-Token", "Content-Type"],
+    allow_origins=["*"],
+    allow_methods=["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
     expose_headers=["X-AryoClip-Provisional", "X-Klipku-Provisional"],
 )
 
@@ -100,7 +100,10 @@ async def check_token(request: Request, call_next):
         if int(cl) > limit:
             return JSONResponse({"detail": "Payload terlalu besar"}, status_code=413)
     try:
-        return await call_next(request)
+        res = await call_next(request)
+        if request.method == "OPTIONS":
+            res.headers["Access-Control-Allow-Private-Network"] = "true"
+        return res
     except Exception as exc:  # noqa: BLE001
         log.exception("Unhandled error on %s %s", request.method, request.url.path)
         return JSONResponse(

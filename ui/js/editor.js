@@ -1089,7 +1089,7 @@ $('ed-social-pack')?.addEventListener('click', async () => {
   const b = $('ed-social-pack');
   b.disabled = true; b.textContent = 'Membuat…';
   try {
-    const r = await api(`/clips/${ED.clip.id}/social-pack`, { method: 'POST', body: '{}' });
+    const r = await api(`/clips/${ED.clip.id}/social-pack`, { method: 'POST', body: {} });
     $('ed-social').value = r.combined || '';
     ED.clip.social_caption = r.combined || '';
     toast('Pack caption YT/TikTok/IG dibuat.');

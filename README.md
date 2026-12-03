@@ -8,10 +8,10 @@
   </p>
 
   <p>
-    <a href="https://github.com/aryoblack/klipku/releases/latest">
+    <a href="https://github.com/aryoblack/aryoclip/releases/latest">
       <img src="https://img.shields.io/badge/Download-Windows%20x64-115E59?style=for-the-badge&logo=windows&logoColor=white" alt="Download Windows x64" />
     </a>
-    <a href="https://github.com/aryoblack/klipku/releases/latest">
+    <a href="https://github.com/aryoblack/aryoclip/releases/latest">
       <img src="https://img.shields.io/badge/Download-macOS%20arm64%20%2F%20x64-0F172A?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" />
     </a>
     <a href="https://www.youtube.com/@aryocoding?sub_confirmation=1">
@@ -58,7 +58,7 @@
 
 | Layer | Teknologi |
 | :--- | :--- |
-| **Desktop Shell** | Electron (`contextIsolation: true`, `nodeIntegration: false`) |
+| **Desktop Shell** | Tauri v2 (Rust + WebView2 bawaan OS) |
 | **Frontend UI** | Vanilla HTML5, CSS3 (Deep Teal Studio Theme), Native ES Modules (`ui/js/`) |
 | **Backend API** | Python 3.11 + FastAPI + Uvicorn (`127.0.0.1` + per-session token + SSE) |
 | **Database** | SQLite 3 (`WAL` mode + non-destructive schema migrations) |
@@ -70,7 +70,7 @@
 ## Instalasi & Penggunaan Cepat
 
 ### 1. Pengguna Desktop (Installer)
-1. Unduh installer sesuai sistem operasi dari halaman **[Releases](https://github.com/aryoblack/klipku/releases/latest)**:
+1. Unduh installer sesuai sistem operasi dari halaman **[Releases](https://github.com/aryoblack/aryoclip/releases/latest)**:
    - Windows x64: `AryoClip-Setup-<versi>-win-x64.exe`
    - macOS: `AryoClip-<versi>-mac-arm64.dmg` (Apple Silicon) atau `AryoClip-<versi>-mac-x64.dmg` (Intel)
 2. Buka menu **Pengaturan**:
@@ -88,23 +88,26 @@ Buka [http://127.0.0.1:8765](http://127.0.0.1:8765) di browser. Data sesi, model
 
 ## Pengembangan & Build dari Source
 
+Prasyarat: **Node.js 20+**, **Rust/Cargo** (`rustup`), dan **WebView2** (bawaan Windows 10/11).
+
 ```powershell
 # Windows (PowerShell):
 .\scripts\fetch-engine.ps1
-npm ci
-npm start
+npm install
+npm run tauri:dev
 
-# Build installer Windows (.exe):
+# Sinkronkan backend & build installer Windows (.exe):
 Copy-Item backend\*.py, backend\*.sql engine\backend\ -Force
-npm run dist
+Copy-Item backend\routers\*.py engine\backend\routers\ -Force
+npm run tauri:build
 ```
 
 ```bash
-# macOS (Apple Silicon / Intel):
-./scripts/make-icon.sh
+# macOS / Linux:
 ./scripts/fetch-engine.sh
-npm ci
-npm run dist:mac:arm64
+npm install
+npm run tauri:dev
+npm run tauri:build
 ```
 
 Dokumentasi arsitektur dan audit lengkap tersedia di folder [`docs/`](docs/):

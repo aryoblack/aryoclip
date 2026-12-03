@@ -24,14 +24,14 @@ async function queueUrls(urls) {
   try {
     const res = await api('/discovery/queue', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         urls,
         format: $('disc-format')?.value || 'face916',
         resolution: '1080p',
         clip_count: 5,
         clip_duration: '30-60',
         subtitle_on: true,
-      }),
+      },
     });
     selectedUrls.clear();
     updateSelectedBar();
@@ -200,7 +200,7 @@ $('disc-add-niche')?.addEventListener('click', async () => {
   try {
     const res = await api('/discovery/niches', {
       method: 'POST',
-      body: JSON.stringify({ label, query }),
+      body: { label, query },
     });
     currentNiche = res.niche.id;
     if ($('disc-new-label')) $('disc-new-label').value = '';
@@ -272,7 +272,7 @@ $('wl-add-btn')?.addEventListener('click', async () => {
   const channel_url = ($('wl-ch-url')?.value || '').trim();
   if (!name || !channel_url) return toast('Isi nama dan URL channel YouTube', true);
   try {
-    await api('/watchlist', { method: 'POST', body: JSON.stringify({ name, channel_url }) });
+    await api('/watchlist', { method: 'POST', body: { name, channel_url } });
     if ($('wl-ch-name')) $('wl-ch-name').value = '';
     if ($('wl-ch-url')) $('wl-ch-url').value = '';
     toast('Channel ditambahkan ke watchlist');

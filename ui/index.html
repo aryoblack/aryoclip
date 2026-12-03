@@ -186,6 +186,18 @@
       </div>
       <div class="row between mt">
         <div class="row">
+          <select id="nar-voice" aria-label="Pilih suara narasi"></select>
+          <button id="nar-sample-btn" class="ghost sm" type="button">Dengar Sample</button>
+        </div>
+        <audio id="nar-sample-audio" class="hidden" controls style="height:32px"></audio>
+      </div>
+      <div class="row mt" style="align-items:center">
+        <button id="nar-pick-audio" class="ghost sm" type="button">Atau Upload Suara Sendiri (.mp3 / .wav)</button>
+        <span id="nar-audio-name" class="hint">Pakai suara AI di atas</span>
+        <button id="nar-clear-audio" class="ghost xs hidden" type="button">Hapus suara</button>
+      </div>
+      <div class="row between mt">
+        <div class="row">
           <select id="nar-aspect" aria-label="Format video">
             <option value="9:16" selected>9:16 Blur BG (Shorts/Reels)</option>
             <option value="16:9">16:9 Landscape (YouTube)</option>
@@ -909,7 +921,6 @@
       <p class="hint">Lisensi: <b>MIT License</b>. AryoClip dikembangkan oleh Aryo Coding berdasarkan proyek open-source <b>Klipku</b> oleh <code>creative273</code>, dengan tetap mempertahankan atribusi dan lisensi komponen pihak ketiga (lihat <code>LICENSE</code> &amp; <code>THIRD-PARTY-NOTICES.md</code>).</p>
       <div class="row wrap mt">
         <button class="ghost sm" id="about-repo" type="button">GitHub AryoClip ↗</button>
-        <button class="ghost sm" id="about-upstream" type="button">Original Project (Klipku) ↗</button>
       </div>
     </div>
   </section>
@@ -1003,6 +1014,7 @@
 </div>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script src="js/tauri-bridge.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

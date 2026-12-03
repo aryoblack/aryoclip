@@ -39,7 +39,7 @@ export async function pollActive() {
     const lbl = box.querySelector('.aj-label');
     if (lbl) lbl.textContent = res.queued_count > 1 ? `Antrean (${res.queued_count})` : 'Sedang diproses';
     box.onclick = () => hooks.openSession?.(a.id);
-    activeTimer = setTimeout(pollActive, 1000);
+    activeTimer = setTimeout(pollActive, 2000);
   }
 }
 

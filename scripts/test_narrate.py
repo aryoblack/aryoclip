@@ -49,6 +49,19 @@ def test_silent_video_narration():
     client = TestClient(server.app)
     h = {"X-AryoClip-Token": server.TOKEN}
 
+    r_v = client.get("/narrate/voices", headers=h)
+    assert r_v.status_code == 200 and len(r_v.json()["voices"]) >= 1
+    first_voice = r_v.json()["voices"][0]["id"]
+
+    r_samp = client.post(
+        "/narrate/sample",
+        json={"language": "id", "voice": first_voice},
+        headers=h,
+    )
+    assert r_samp.status_code == 200
+    r_au = client.get(r_samp.json()["audio_url"], headers=h)
+    assert r_au.status_code == 200 and len(r_au.content) > 500
+
     r_scr = client.post(
         "/narrate/script",
         json={"file_path": str(silent_mp4), "topic": "Demo aplikasi AryoClip", "language": "id"},
@@ -86,7 +99,27 @@ def test_silent_video_narration():
     r_srt = client.get(d["srt_url"], headers=h)
     assert r_srt.status_code == 200 and "-->" in r_srt.text
 
-    print("[OK] Keyframes, AI script, TTS synthesis, timed words, and narrated MP4+SRT render")
+    # Test upload suara sendiri (audio_path)
+    custom_wav = DATA_DIR / "custom_voice.wav"
+    subprocess.run(
+        [str(config.FFMPEG), "-y", "-f", "lavfi", "-i", "sine=frequency=440:duration=2", str(custom_wav)],
+        check=True, capture_output=True,
+    )
+    r_custom = client.post(
+        "/narrate/render",
+        json={
+            "file_path": str(silent_mp4),
+            "audio_path": str(custom_wav),
+            "script": "Suara rekaman sendiri untuk demo.",
+            "language": "id",
+            "aspect": "16:9",
+        },
+        headers=h,
+    )
+    assert r_custom.status_code == 200, r_custom.text
+    assert Path(r_custom.json()["output_path"]).is_file()
+
+    print("[OK] Keyframes, AI script, TTS synthesis, custom audio upload, timed words, and narrated MP4+SRT render")
 
 
 if __name__ == "__main__":

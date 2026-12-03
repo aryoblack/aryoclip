@@ -1,0 +1,16 @@
+[package]
+name = "aryoclip"
+version = "1.6.0"
+description = "AryoClip — AI-Powered Video Clipping Studio by Aryo Coding"
+authors = ["Aryo Coding"]
+license = "MIT"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

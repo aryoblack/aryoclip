@@ -6,3 +6,5 @@ selftest-out/
 klipku-offline/
 .DS_Store
 __pycache__/
+src-tauri/target/
+src-tauri/gen/

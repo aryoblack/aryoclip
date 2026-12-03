@@ -6,17 +6,17 @@
 :root {
   color-scheme: dark;
   --bg: #0b0f0f;
-  --glass: rgba(20, 26, 26, 0.72);
-  --glass-2: rgba(28, 36, 36, 0.78);
-  --glass-hover: rgba(38, 50, 49, 0.82);
-  --glass-strong: rgba(15, 20, 20, 0.86);
-  --glass-input: rgba(10, 14, 14, 0.70);
+  --glass: rgba(18, 24, 24, 0.92);
+  --glass-2: rgba(25, 33, 33, 0.94);
+  --glass-hover: rgba(36, 48, 47, 0.95);
+  --glass-strong: rgba(14, 19, 19, 0.96);
+  --glass-input: rgba(10, 14, 14, 0.85);
   --line: rgba(255, 255, 255, 0.09);
   --line-2: rgba(255, 255, 255, 0.17);
   --specular: inset 0 1px 0 rgba(255, 255, 255, 0.09);
   --shadow: 0 14px 36px rgba(2, 8, 8, 0.42);
   --shadow-lg: 0 24px 64px rgba(2, 8, 8, 0.62);
-  --blur: blur(20px) saturate(135%);
+  --blur: none;
 
   --text: #f3f6f6;
   --muted: #9eb0ae;
@@ -66,9 +66,8 @@ body {
 .ambient-bg .orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(96px);
   opacity: 0.45;
-  will-change: transform;
+  pointer-events: none;
 }
 .ambient-bg .orb-1 {
   width: 520px;
@@ -76,7 +75,6 @@ body {
   top: -180px;
   left: 6%;
   background: radial-gradient(circle, rgba(17, 94, 89, 0.42) 0%, rgba(15, 118, 110, 0.14) 55%, transparent 72%);
-  animation: driftA 24s ease-in-out infinite alternate;
 }
 .ambient-bg .orb-2 {
   width: 500px;
@@ -84,7 +82,6 @@ body {
   right: -120px;
   bottom: -160px;
   background: radial-gradient(circle, rgba(20, 184, 166, 0.20) 0%, rgba(17, 94, 89, 0.08) 55%, transparent 72%);
-  animation: driftB 28s ease-in-out infinite alternate;
 }
 .ambient-bg .orb-3 {
   width: 340px;
@@ -92,25 +89,9 @@ body {
   right: 18%;
   top: 12%;
   background: radial-gradient(circle, rgba(148, 163, 160, 0.10) 0%, rgba(17, 94, 89, 0.05) 55%, transparent 72%);
-  animation: driftC 32s ease-in-out infinite alternate;
 }
 .ambient-bg .grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.028;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@keyframes driftA {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(42px, 28px, 0) scale(1.08); }
-}
-@keyframes driftB {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-38px, -24px, 0) scale(1.06); }
-}
-@keyframes driftC {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-26px, 32px, 0); }
+  display: none;
 }
 
 /* ---------- tipografi & utilitas ---------- */
@@ -146,9 +127,7 @@ b { font-weight: 600; }
   z-index: 2;
   width: 224px;
   flex: none;
-  background: rgba(10, 15, 25, 0.62);
-  backdrop-filter: blur(28px) saturate(165%);
-  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  background: rgba(10, 15, 22, 0.94);
   border-right: 1px solid var(--line);
   box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.03);
   padding: 20px 14px 16px;
@@ -216,8 +195,7 @@ b { font-weight: 600; }
   gap: 7px;
   text-align: left;
   background: var(--glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+
   border: 1px solid var(--line);
   box-shadow: var(--specular), 0 8px 22px rgba(2, 6, 14, 0.28);
   border-radius: 13px;
@@ -375,8 +353,7 @@ button.ghost {
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid var(--line);
   box-shadow: var(--specular);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+
 }
 button.ghost:not(:disabled):hover {
   border-color: var(--line-2);
@@ -553,8 +530,7 @@ button.sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
 .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; margin-bottom: 14px; }
 .presets button {
   background: rgba(30, 41, 59, 0.58);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+
   border: 1px solid var(--line);
   box-shadow: var(--specular), 0 6px 18px rgba(2, 6, 14, 0.24);
   padding: 15px 8px 9px;
@@ -599,8 +575,7 @@ details.more[open] { padding-bottom: 18px; }
   padding: 13px 16px 13px 20px;
   border-radius: var(--r-panel);
   background: var(--glass-strong);
-  backdrop-filter: blur(26px) saturate(165%);
-  -webkit-backdrop-filter: blur(26px) saturate(165%);
+
   border: 1px solid var(--line-2);
   box-shadow: var(--specular), var(--shadow);
 }
@@ -700,8 +675,7 @@ pre {
   top: 8px;
   left: 8px;
   background: rgba(8, 12, 20, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff;
   font-size: 12px;
@@ -714,8 +688,7 @@ pre {
   top: 8px;
   right: 8px;
   background: rgba(8, 12, 20, 0.74);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: var(--accent);
   font-weight: 600;
@@ -971,8 +944,7 @@ td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top
   place-items: center;
   padding: 24px;
   background: rgba(5, 8, 15, 0.70);
-  backdrop-filter: blur(20px) saturate(150%);
-  -webkit-backdrop-filter: blur(20px) saturate(150%);
+
   animation: fadeIn 0.22s ease;
 }
 @keyframes fadeIn {
@@ -983,8 +955,7 @@ td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top
   width: 100%;
   max-width: 520px;
   background: linear-gradient(160deg, rgba(20, 30, 48, 0.84) 0%, rgba(11, 17, 29, 0.88) 100%);
-  backdrop-filter: blur(32px) saturate(170%);
-  -webkit-backdrop-filter: blur(32px) saturate(170%);
+
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 22px;
   padding: 28px 26px 24px;
@@ -1245,8 +1216,7 @@ td { padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top
   bottom: 22px;
   z-index: 60;
   background: var(--glass-strong);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+
   border: 1px solid var(--line-2);
   box-shadow: var(--specular), var(--shadow-lg);
   padding: 12px 16px;

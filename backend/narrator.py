@@ -127,17 +127,70 @@ def generate_narration_script(
     )
 
 
-def _synth_windows_sapi(text: str, out_wav: Path) -> bool:
+def list_tts_voices() -> list[dict[str, str]]:
+    """Daftar suara TTS yang tersedia (edge-tts neural jika ada + Windows SAPI lokal)."""
+    voices: list[dict[str, str]] = []
+    try:
+        import edge_tts  # type: ignore  # noqa: F401, PLC0415
+
+        voices.extend([
+            {"id": "id-ID-ArdiNeural", "label": "Ardi — Pria Indonesia (Neural)", "language": "id", "engine": "edge-tts"},
+            {"id": "id-ID-GadisNeural", "label": "Gadis — Wanita Indonesia (Neural)", "language": "id", "engine": "edge-tts"},
+            {"id": "en-US-GuyNeural", "label": "Guy — Male English (Neural)", "language": "en", "engine": "edge-tts"},
+            {"id": "en-US-JennyNeural", "label": "Jenny — Female English (Neural)", "language": "en", "engine": "edge-tts"},
+        ])
+    except Exception:  # noqa: BLE001
+        pass
+
+    if os.name == "nt":
+        ps_list = (
+            "Add-Type -AssemblyName System.Speech; "
+            "$sp = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+            "$sp.GetInstalledVoices() | Where-Object { $_.Enabled } | ForEach-Object { "
+            "$i = $_.VoiceInfo; \"$($i.Name)|$($i.Culture.Name)|$($i.Gender)\" }; "
+            "$sp.Dispose();"
+        )
+        try:
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", ps_list],
+                capture_output=True, text=True, timeout=15,
+            )
+            if proc.returncode == 0:
+                for line in (proc.stdout or "").splitlines():
+                    parts = [p.strip() for p in line.split("|")]
+                    if len(parts) >= 2 and parts[0]:
+                        lang = "id" if parts[1].lower().startswith("id") else "en"
+                        voices.append({
+                            "id": f"sapi:{parts[0]}",
+                            "label": f"{parts[0]} ({parts[1]} · Offline)",
+                            "language": lang,
+                            "engine": "sapi",
+                        })
+        except Exception:  # noqa: BLE001
+            pass
+
+    if not voices:
+        voices.append({"id": "default", "label": "Suara Sistem Default", "language": "id", "engine": "sapi"})
+    return voices
+
+
+def _synth_windows_sapi(text: str, out_wav: Path, voice_name: str | None = None) -> bool:
     if os.name != "nt":
         return False
     ps_script = (
         "Add-Type -AssemblyName System.Speech; "
         "$sp = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+        "if ($env:ARYO_TTS_VOICE) { try { $sp.SelectVoice($env:ARYO_TTS_VOICE) } catch {} }; "
         "$sp.SetOutputToWaveFile($env:ARYO_TTS_OUT); "
         "$sp.Speak($env:ARYO_TTS_TEXT); "
         "$sp.Dispose();"
     )
-    env = {**os.environ, "ARYO_TTS_OUT": str(out_wav), "ARYO_TTS_TEXT": text}
+    env = {
+        **os.environ,
+        "ARYO_TTS_OUT": str(out_wav),
+        "ARYO_TTS_TEXT": text,
+        "ARYO_TTS_VOICE": (voice_name or "").strip(),
+    }
     proc = subprocess.run(
         ["powershell", "-NoProfile", "-Command", ps_script],
         env=env,
@@ -148,34 +201,37 @@ def _synth_windows_sapi(text: str, out_wav: Path) -> bool:
     return proc.returncode == 0 and out_wav.is_file() and out_wav.stat().st_size > 100
 
 
-def synthesize_tts(text: str, out_dir: Path, language: str = "id") -> Path:
+def synthesize_tts(text: str, out_dir: Path, language: str = "id", voice: str | None = None) -> Path:
     """Sintesis suara narasi ke file audio (edge-tts -> Windows SAPI fallback)."""
     clean = " ".join((text or "").split())
     if not clean:
         raise ValueError("Naskah narasi tidak boleh kosong")
     out_dir.mkdir(parents=True, exist_ok=True)
+    v = (voice or "").strip()
 
-    # 1. Coba edge-tts jika terpasang (suara neural alami gratis)
-    try:
-        import asyncio
-        import edge_tts  # type: ignore  # noqa: PLC0415
+    # 1. Coba edge-tts jika tidak dipaksa sapi:
+    if not v.startswith("sapi:"):
+        try:
+            import asyncio
+            import edge_tts  # type: ignore  # noqa: PLC0415
 
-        voice = "id-ID-ArdiNeural" if language == "id" else "en-US-GuyNeural"
-        out_mp3 = out_dir / "narration.mp3"
+            chosen_voice = v if (v and "Neural" in v) else ("id-ID-ArdiNeural" if language == "id" else "en-US-GuyNeural")
+            out_mp3 = out_dir / "narration.mp3"
 
-        async def _run():
-            comm = edge_tts.Communicate(clean, voice)
-            await comm.save(str(out_mp3))
+            async def _run():
+                comm = edge_tts.Communicate(clean, chosen_voice)
+                await comm.save(str(out_mp3))
 
-        asyncio.run(_run())
-        if out_mp3.is_file() and out_mp3.stat().st_size > 100:
-            return out_mp3
-    except Exception:  # noqa: BLE001
-        pass
+            asyncio.run(_run())
+            if out_mp3.is_file() and out_mp3.stat().st_size > 100:
+                return out_mp3
+        except Exception:  # noqa: BLE001
+            pass
 
     # 2. Fallback offline bawaan Windows (System.Speech)
+    sapi_name = v[5:] if v.startswith("sapi:") else None
     out_wav = out_dir / "narration.wav"
-    if _synth_windows_sapi(clean, out_wav):
+    if _synth_windows_sapi(clean, out_wav, voice_name=sapi_name):
         return out_wav
 
     raise RuntimeError("Tidak ada engine TTS yang tersedia di sistem ini")

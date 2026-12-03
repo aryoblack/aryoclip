@@ -48,7 +48,6 @@ jobs:
       - name: Lint & test UI
         shell: pwsh
         run: |
-          node --check electron\main.js
           Get-ChildItem ui\js\*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit 1 } }
           node --test scripts\test_timeline_player.js
 
@@ -70,11 +69,18 @@ jobs:
           $env:KLIPKU_ENGINE = "$PWD\engine"
           & .\engine\python\python.exe scripts\test_offline.py $wav
 
+      - name: Setup Rust (Tauri)
+        uses: dtolnay/rust-toolchain@stable
+
       - name: Install npm
         run: npm ci
 
-      - name: Build installer
-        run: npm run dist
+      - name: Build installer (Tauri)
+        shell: pwsh
+        run: |
+          npm run tauri:build
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src-tauri\target\release\bundle\nsis\*.exe dist\ -Force
 
       - name: Checksum & paket update cepat (patch)
         shell: pwsh

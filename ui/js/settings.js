@@ -641,7 +641,6 @@ $('side-update').onclick = () => {
     if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, 120);
 };
-if ($('about-repo')) $('about-repo').onclick = () => K.openExternal('https://github.com/aryoblack/klipku');
-if ($('about-upstream')) $('about-upstream').onclick = () => K.openExternal('https://github.com/creative273/klipku');
+if ($('about-repo')) $('about-repo').onclick = () => K.openExternal('https://github.com/aryoblack/aryoclip');
 
 hooks.loadSettings = loadSettings;

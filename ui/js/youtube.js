@@ -39,7 +39,7 @@ $('yt-oauth-save')?.addEventListener('click', async () => {
   const client_secret = ($('yt-client-secret')?.value || '').trim();
   if (!client_id || !client_secret) return toast('Isi Client ID dan Client Secret', true);
   try {
-    await api('/youtube/config', { method: 'POST', body: JSON.stringify({ client_id, client_secret }) });
+    await api('/youtube/config', { method: 'POST', body: { client_id, client_secret } });
     if ($('yt-client-secret')) $('yt-client-secret').value = '';
     toast('Konfigurasi OAuth YouTube disimpan');
     loadYoutubeStatus();
@@ -116,11 +116,11 @@ $('yt-up-gen-thumb')?.addEventListener('click', async () => {
   try {
     await api(`/clips/${activeClipId}/thumbnail`, {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         text: $('yt-up-title')?.value || '',
         with_text: true,
         aspect: '16:9',
-      }),
+      },
     });
     const img = $('yt-up-thumb-img');
     if (img) {
@@ -151,7 +151,7 @@ $('yt-up-submit')?.addEventListener('click', async () => {
   try {
     const res = await api('/youtube/upload', {
       method: 'POST',
-      body: JSON.stringify({
+      body: {
         clip_id: activeClipId,
         title: $('yt-up-title').value,
         description: $('yt-up-desc').value,
@@ -159,7 +159,7 @@ $('yt-up-submit')?.addEventListener('click', async () => {
         privacy_status: $('yt-up-privacy').value,
         publish_at,
         upload_thumbnail: Boolean($('yt-up-with-thumb')?.checked),
-      }),
+      },
     });
     toast('Video berhasil diupload ke YouTube!');
     const thumbNote = res.thumbnail_set ? ' (Thumbnail terpasang)' : '';
