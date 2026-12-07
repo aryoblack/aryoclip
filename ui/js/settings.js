@@ -639,6 +639,14 @@ $('side-update').onclick = () => {
   setTimeout(() => {
     const p = $('panel-engine');
     if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const dl = APP_UP.dl || { state: 'idle' };
+    const ready = dl.state === 'ready' && (dl.mode === 'patch' || Boolean(dl.installer_path));
+    const busy = dl.state === 'downloading' || dl.state === 'verifying';
+    if (ready) {
+      $('app-install-update')?.click();
+    } else if (!busy && APP_UP.info?.has_update) {
+      $('app-download-update')?.click();
+    }
   }, 120);
 };
 if ($('about-repo')) $('about-repo').onclick = () => K.openExternal('https://github.com/aryoblack/aryoclip');
