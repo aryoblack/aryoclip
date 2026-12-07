@@ -121,9 +121,14 @@ async function refreshDashboard() {
           openBtn.onclick = () => openProject(p.id);
           const delBtn = el('button', { class: 'ghost sm', type: 'button' }, 'Hapus');
           delBtn.onclick = async () => {
-            await qapi().deleteProject(p.id);
-            toast('Project dihapus');
-            refreshDashboard();
+            if (!confirm(`Hapus project "${p.title}"?`)) return;
+            try {
+              await qapi().deleteProject(p.id);
+              toast('Project dihapus');
+              refreshDashboard();
+            } catch (e) {
+              toast(e?.message || String(e), true);
+            }
           };
           projBox.append(
             el('div', { class: 'dash-item' }, [

@@ -1,4 +1,4 @@
-import { $, K, S, api, el, hooks, isWeb, media, toast } from './core.js';
+import { $, K, S, api, el, hooks, isWeb, media, toast, uploadFile } from './core.js';
 
 const VS = {
   loaded: false,
@@ -147,11 +147,8 @@ async function ensureProject() {
   if (!VS.pickedVideo) throw new Error('Pilih file video terlebih dahulu');
   let video_path = VS.pickedVideo;
   if (isWeb && typeof video_path !== 'string') {
-    const fd = new FormData();
-    fd.append('file', video_path);
-    const res = await fetch('/api/web-upload/video', { method: 'POST', body: fd });
-    if (!res.ok) throw new Error('Gagal mengunggah video');
-    video_path = (await res.json()).path;
+    const uploaded = await uploadFile('video', video_path);
+    video_path = uploaded.path;
     VS.pickedVideo = video_path;
   }
   const res = await api('/voice-studio/projects', {

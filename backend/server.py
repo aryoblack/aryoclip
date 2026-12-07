@@ -125,14 +125,17 @@ def startup():
     db.init()
     styles.seed()
     pipeline.start_worker()
-    from quote_video import niches as qv_niches, renderer as qv_renderer, templates as qv_templates  # noqa: PLC0415
-    qv_niches.seed_niches()
-    qv_templates.seed_templates()
-    qv_renderer.start_worker()
-    from autoclipper import clip_editor as ac_editor, publishing as ac_pub, queue as ac_queue  # noqa: PLC0415
-    ac_editor.seed_clip_templates()
-    ac_pub.start_publish_worker()
-    ac_queue.start_autoclipper_worker()
+    # Quote Video & Social Publisher memakai engine Rust (src-tauri).
+    # Worker Python duplikat hanya dinyalakan jika env ARYOCLIP_LEGACY_WORKERS=1.
+    if os.environ.get("ARYOCLIP_LEGACY_WORKERS") == "1":
+        from quote_video import niches as qv_niches, renderer as qv_renderer, templates as qv_templates  # noqa: PLC0415
+        qv_niches.seed_niches()
+        qv_templates.seed_templates()
+        qv_renderer.start_worker()
+        from autoclipper import clip_editor as ac_editor, publishing as ac_pub, queue as ac_queue  # noqa: PLC0415
+        ac_editor.seed_clip_templates()
+        ac_pub.start_publish_worker()
+        ac_queue.start_autoclipper_worker()
 
 
 def main():

@@ -226,6 +226,8 @@ def download(url: str, work: Path, resolution: str, job, emit, language: str | N
         try:
             with yt_dlp.YoutubeDL(cur_opts) as ydl:
                 inf = ydl.extract_info(url, download=True)
+                if not inf:
+                    raise RuntimeError("yt-dlp tidak mengembalikan metadata video")
                 p = Path(ydl.prepare_filename(inf)).with_suffix(".mp4")
                 return inf, p
         except Cancelled:
@@ -271,7 +273,12 @@ def download(url: str, work: Path, resolution: str, job, emit, language: str | N
         else:
             raise RuntimeError(_friendly_download_error(err_str, cookies_mode, cookies_browser)) from None
     if not path.exists():
-        cands = sorted(work.glob("source.*"), key=lambda p: p.stat().st_size, reverse=True)
+        _SKIP_EXTS = {".part", ".ytdl", ".tmp", ".json", ".vtt", ".srt", ".webp", ".jpg", ".png"}
+        cands = sorted(
+            (p for p in work.glob("source.*") if p.is_file() and p.suffix.lower() not in _SKIP_EXTS),
+            key=lambda p: p.stat().st_size,
+            reverse=True,
+        )
         if not cands:
             raise RuntimeError("Download selesai tapi file video tidak ditemukan")
         path = cands[0]

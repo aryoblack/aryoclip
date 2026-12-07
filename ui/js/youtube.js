@@ -151,7 +151,6 @@ export async function loadYoutubeStatus() {
       box.className = 'hint ok';
       connBtn?.classList.remove('hidden');
       discBtn?.classList.remove('hidden');
-      clearInterval(authPoll);
     } else if (st.configured) {
       box.textContent = `OAuth siap (${st.client_id_masked}). Klik "+ Tambah Akun YouTube" untuk login Google.`;
       box.className = 'hint';
@@ -189,6 +188,8 @@ $('yt-oauth-save')?.addEventListener('click', async () => {
 
 $('yt-oauth-connect')?.addEventListener('click', async () => {
   try {
+    const before = await api('/youtube/status').catch(() => ({ accounts: [] }));
+    const prevCount = (before.accounts || []).length;
     const res = await api('/youtube/auth/start', { method: 'POST' });
     K.openExternal(res.auth_url);
     toast('Selesaikan login Google di browser…');
@@ -196,8 +197,11 @@ $('yt-oauth-connect')?.addEventListener('click', async () => {
     let ticks = 0;
     authPoll = setInterval(async () => {
       ticks += 1;
-      await loadYoutubeStatus();
-      if (ticks > 60) clearInterval(authPoll);
+      const st = await loadYoutubeStatus();
+      const nowCount = (st?.accounts || []).length;
+      if (nowCount > prevCount || st?.auth_error || ticks > 60) {
+        clearInterval(authPoll);
+      }
     }, 2000);
   } catch (err) {
     toast(err.message || 'Gagal memulai login YouTube', true);

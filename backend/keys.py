@@ -39,10 +39,11 @@ def set_(provider: str, key: str):
     if key:
         keyring.set_password(SERVICE, provider, key)
     else:
-        try:
-            keyring.delete_password(SERVICE, provider)
-        except Exception:  # noqa: BLE001
-            pass
+        for svc in (SERVICE, LEGACY_SERVICE):
+            try:
+                keyring.delete_password(svc, provider)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def status(providers) -> dict:

@@ -60,9 +60,13 @@ def _reset_cancel_event(project_id: str) -> threading.Event:
         return ev
 
 
+class _ProjectCancelled(Exception):
+    pass
+
+
 def _check_cancelled(project_id: str) -> None:
     if _get_cancel_event(project_id).is_set():
-        raise RuntimeError("Proses dibatalkan oleh pengguna")
+        raise _ProjectCancelled("Proses dibatalkan oleh pengguna")
 
 
 def _hydrate_project(row: dict[str, Any] | None) -> dict[str, Any]:
@@ -421,6 +425,8 @@ def start_analyze_project(project_id: str, body: AnalyzeIn):
     def _job():
         try:
             _run_analyze_sync(project_id, topic_hint=body.topic_hint, force=body.force)
+        except _ProjectCancelled:
+            _set_project_progress(project_id, "cancelled", 0, "Dibatalkan oleh pengguna")
         except Exception as exc:  # noqa: BLE001
             _set_project_progress(project_id, "error", 0, "Analisis gagal", str(exc))
 
@@ -749,6 +755,8 @@ def start_export_project(project_id: str, body: ExportIn):
     def _job():
         try:
             _run_export_sync(project_id, aspect=body.aspect, style_id=body.style_id)
+        except _ProjectCancelled:
+            _set_project_progress(project_id, "cancelled", 0, "Dibatalkan oleh pengguna")
         except Exception as exc:  # noqa: BLE001
             _set_project_progress(project_id, "error", 0, "Export gagal", str(exc))
 
@@ -779,6 +787,8 @@ def run_full_automatic(project_id: str, body: RunAutoIn):
             _run_synthesize_all_sync(project_id, only_pending=False)
             _check_cancelled(project_id)
             _run_export_sync(project_id, aspect=body.aspect, style_id=body.style_id)
+        except _ProjectCancelled:
+            _set_project_progress(project_id, "cancelled", 0, "Dibatalkan oleh pengguna")
         except Exception as exc:  # noqa: BLE001
             _set_project_progress(project_id, "error", 0, "Full Auto gagal", str(exc))
 

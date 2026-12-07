@@ -26,6 +26,8 @@ def conn() -> sqlite3.Connection:
         DATA.mkdir(parents=True, exist_ok=True)
         c = sqlite3.connect(DB_PATH, timeout=30, check_same_thread=False)
         c.row_factory = sqlite3.Row
+        c.execute("PRAGMA journal_mode = WAL")
+        c.execute("PRAGMA busy_timeout = 5000")
         c.execute("PRAGMA foreign_keys = ON")
         _local.conn = c
         with _conns_lock:
@@ -304,7 +306,10 @@ DEFAULT_SETTINGS = {
 def get_settings() -> dict:
     out = dict(DEFAULT_SETTINGS)
     for r in all_("SELECT key, value FROM settings"):
-        out[r["key"]] = json.loads(r["value"])
+        try:
+            out[r["key"]] = json.loads(r["value"])
+        except (ValueError, TypeError):
+            continue
     return out
 
 

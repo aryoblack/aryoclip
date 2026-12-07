@@ -102,7 +102,8 @@ def _download(name):
 
 def delete(name):
     with _model_lock:
-        if _model["name"] == name:
+        cur = _model.get("name") or ""
+        if cur == name or cur.startswith(f"{name}:"):
             _model["name"], _model["obj"] = None, None
     shutil.rmtree(model_dir(name), ignore_errors=True)
     _dl.pop(name, None)
@@ -163,6 +164,8 @@ def load_audio(src, job) -> np.ndarray:
 
 
 def transcribe_offline(src, duration, name, language, job, emit) -> dict:
+    if name not in MODELS:
+        raise RuntimeError(f"Model offline tidak dikenal: '{name}'. Pilih salah satu: {', '.join(MODELS)}")
     if not installed(name):
         raise RuntimeError(f"Model offline '{MODELS[name]['label']}' belum diunduh. Buka Pengaturan > Transkrip.")
     emit("log", text="Memuat model transkrip offline...")

@@ -7,6 +7,11 @@ on:
       - 'v*'
   pull_request:
   workflow_dispatch:
+    inputs:
+      build_macos:
+        description: 'Jalankan build macOS (eksperimental)'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -72,6 +77,10 @@ jobs:
       - name: Setup Rust (Tauri)
         uses: dtolnay/rust-toolchain@stable
 
+      - name: Tes unit Rust (src-tauri)
+        shell: pwsh
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
       - name: Install npm
         run: npm ci
 
@@ -123,6 +132,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Gagal publish GitHub Release $tag" }
 
   build-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.build_macos == true
     strategy:
       fail-fast: false
       matrix:

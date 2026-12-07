@@ -84,16 +84,26 @@ impl LoopEngine {
                 return Ok(());
             }
 
-            // Self-crossfade loop when single clip is shorter or needs smooth loop wrap
+            // Self-crossfade loop repeated enough times to cover target_dur cleanly
             let fade = 0.6f64.min(src_dur * 0.2);
-            let offset = (src_dur - fade).max(0.5);
-            let fc = format!("[0:v][1:v]xfade=transition=fade:duration={fade:.2}:offset={offset:.2}[v]");
+            let step = (src_dur - fade).max(0.5);
+            let repeats = (((target_dur - fade).max(step)) / step).ceil() as usize;
+            let repeats = repeats.clamp(2, 16);
             let mut cmd = Command::new(&ffmpeg);
-            cmd.args(["-y", "-hide_banner", "-loglevel", "error", "-i"])
-                .arg(src)
-                .arg("-i")
-                .arg(src)
-                .args([
+            cmd.args(["-y", "-hide_banner", "-loglevel", "error"]);
+            for _ in 0..repeats {
+                cmd.arg("-i").arg(src);
+            }
+            let mut fc_parts = Vec::new();
+            let mut prev = "[0:v]".to_string();
+            for i in 1..repeats {
+                let off = step * (i as f64);
+                let out_lbl = if i == repeats - 1 { "[v]".to_string() } else { format!("[vx{i}]") };
+                fc_parts.push(format!("{prev}[{i}:v]xfade=transition=fade:duration={fade:.2}:offset={off:.2}{out_lbl}"));
+                prev = out_lbl;
+            }
+            let fc = fc_parts.join(";");
+            cmd.args([
                     "-filter_complex",
                     &fc,
                     "-map",

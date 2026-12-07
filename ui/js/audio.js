@@ -8,12 +8,9 @@ let lastSttTimestampText = '';
 async function resolveVideoPath() {
   if (!pickedVideo) throw new Error('Pilih file video terlebih dahulu');
   if (!isWeb || typeof pickedVideo === 'string') return pickedVideo;
-  const fd = new FormData();
-  fd.append('file', pickedVideo);
-  const res = await fetch('/api/web-upload/video', { method: 'POST', body: fd });
-  if (!res.ok) throw new Error('Gagal mengunggah video ke server lokal');
-  const data = await res.json();
-  return data.path;
+  const uploaded = await uploadFile('video', pickedVideo);
+  pickedVideo = uploaded.path;
+  return uploaded.path;
 }
 
 async function resolveAudioPath() {

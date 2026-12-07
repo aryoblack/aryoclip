@@ -111,9 +111,12 @@ export async function loadDiscovery(refresh = false) {
   await loadTrending(refresh);
 }
 
+let _discReqId = 0;
+
 async function loadTrending(refresh = false) {
   const grid = $('disc-grid');
   if (!grid) return;
+  const reqId = ++_discReqId;
   grid.replaceChildren(el('div', { class: 'empty-state' }, el('p', {}, 'Mencari video sesuai niche…')));
   selectedUrls.clear();
   updateSelectedBar();
@@ -132,6 +135,7 @@ async function loadTrending(refresh = false) {
 
   try {
     const data = await api(`/discovery/trending?${params.toString()}`);
+    if (reqId !== _discReqId) return;
     const items = data.items || [];
     if (!items.length) {
       grid.replaceChildren(

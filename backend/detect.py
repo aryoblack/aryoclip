@@ -93,15 +93,24 @@ def fmt_time(s):
     return f"{int(s // 60)}:{int(s % 60):02d}"
 
 
-def windows(units, limit=WINDOW_WORDS):
+def windows(units, limit=WINDOW_WORDS, overlap_words=150):
     out, cur, n = [], [], 0
     for i, u in enumerate(units):
         cur.append(i)
         n += len(u["text"].split())
         if n >= limit:
             out.append(cur)
-            cur, n = [], 0
-    if cur:
+            # Pertahankan overlap ~150 kata terakhir agar momen di batas jendela tidak terpotong
+            ov, ov_n = [], 0
+            for idx in reversed(cur):
+                w_cnt = len(units[idx]["text"].split())
+                if ov and ov_n + w_cnt > overlap_words:
+                    break
+                ov.append(idx)
+                ov_n += w_cnt
+            cur = list(reversed(ov)) if len(ov) < len(cur) else []
+            n = ov_n if cur else 0
+    if cur and (not out or cur != out[-1]):
         out.append(cur)
     return out
 
@@ -275,11 +284,17 @@ def _detect_compile(units, wins, total_dur, clip_duration, provider, model, key,
 
 def detect(transcript, total_dur, clip_count, clip_duration, provider, model, key, job, emit,
            heatmap=None, prompt=None, compile_mode=False):
+    if provider not in PROVIDERS:
+        raise RuntimeError(f"Provider AI tidak dikenal: '{provider}'. Buka Pengaturan untuk memilih provider.")
     if not key and not PROVIDERS[provider].get("key_optional"):
         raise RuntimeError(f"API key {PROVIDERS[provider]['label']} belum diisi. Buka Pengaturan.")
-    units = build_units(transcript["words"])
+    units = build_units((transcript or {}).get("words") or [])
+    if not units:
+        raise RuntimeError("Transkrip kosong (tidak ada ucapan terdeteksi di video ini). Pastikan video memiliki audio suara.")
     win_limit = PROVIDER_WINDOW_WORDS.get(provider, WINDOW_WORDS)
     wins = windows(units, limit=win_limit)
+    if not wins:
+        raise RuntimeError("Transkrip terlalu singkat untuk dianalisis AI.")
     emit("log", text=f"AI {PROVIDERS[provider]['label']} ({model}): {len(wins)} bagian transkrip (maks {win_limit} kata/bagian)")
     prompt = (prompt or "").strip()[:300]
     if compile_mode:

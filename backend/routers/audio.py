@@ -31,21 +31,39 @@ def _download_youtube_audio(url: str, work_dir: Path) -> tuple[Path, str]:
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
+        "remote_components": ["ejs:github"],
+        "socket_timeout": 30,
+        "retries": 10,
+        "fragment_retries": 10,
         "outtmpl": str(work_dir / "yt_src.%(ext)s"),
     }
     ff_dir = Path(config.FFMPEG).parent
     if ff_dir.is_dir():
         opts["ffmpeg_location"] = str(ff_dir)
     try:
+        import db  # noqa: PLC0415
         import fetch  # noqa: PLC0415
 
-        if hasattr(fetch, "cookie_opts"):
-            opts.update(fetch.cookie_opts())
+        st_cur = db.get_settings()
+        ck_mode = st_cur.get("cookies_mode") or "off"
+        ck_browser = st_cur.get("cookies_browser") or "firefox"
+        if ck_mode == "file" and config.COOKIES_FILE.is_file():
+            opts["cookiefile"] = str(config.COOKIES_FILE)
+        elif ck_mode == "browser" and ck_browser in fetch.COOKIES_BROWSERS:
+            opts["cookiesfrombrowser"] = (ck_browser,)
     except Exception:  # noqa: BLE001
         pass
 
-    with yt_dlp.YoutubeDL(opts) as ydl:
-        info = ydl.extract_info(url, download=True)
+    try:
+        with yt_dlp.YoutubeDL(opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+    except Exception as exc:  # noqa: BLE001
+        import fetch  # noqa: PLC0415
+        if fetch._is_network_error(str(exc)):
+            with yt_dlp.YoutubeDL({**opts, "source_address": "0.0.0.0"}) as ydl:
+                info = ydl.extract_info(url, download=True)
+        else:
+            raise
     title = str((info or {}).get("title") or "youtube_audio").strip()
     files = [p for p in work_dir.glob("yt_src.*") if p.is_file() and p.stat().st_size > 0]
     if not files:
@@ -75,7 +93,7 @@ def extract_audio_from_video(
         cmd.extend(["-c:a", "libmp3lame", "-b:a", bitrate, "-ar", "44100"])
     cmd.append(str(out_path))
 
-    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300, creationflags=config.NO_WINDOW)
     if proc.returncode != 0 or not out_path.is_file() or out_path.stat().st_size == 0:
         raise RuntimeError(f"FFmpeg gagal mengekstrak audio: {proc.stderr[-300:]}")
     return out_path

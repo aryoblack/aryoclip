@@ -265,9 +265,9 @@ $('sp-oauth-tt')?.addEventListener('click', async () => {
 $('sp-pick-video')?.addEventListener('click', async () => {
   const path = await K?.pickVideo();
   if (path) {
-    $('sp-video-path').value = path;
+    $('sp-video-path').value = typeof path === 'string' ? path : (path.name || '');
     const v = $('sp-video-preview');
-    v.classList.remove('hidden');
+    if (v) v.classList.add('hidden');
   }
 });
 

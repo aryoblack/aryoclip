@@ -20,7 +20,11 @@ DEFAULT_STYLE = {
 
 
 def ass_color(hex_):
-    h = hex_.lstrip("#")
+    h = (hex_ or "").strip().lstrip("#")
+    if len(h) == 3 and all(c in "0123456789abcdefABCDEF" for c in h):
+        h = "".join(c * 2 for c in h)
+    if len(h) != 6 or not all(c in "0123456789abcdefABCDEF" for c in h):
+        h = "FFFFFF"
     r, g, b = h[0:2], h[2:4], h[4:6]
     return f"&H00{b}{g}{r}".upper()
 
@@ -116,12 +120,13 @@ def build_ass(words, clip_start, clip_end, width, height, style=None, overrides=
     segs = list(segments) if segments else [(clip_start, clip_end)]
     total_dur = sum(max(0.0, e - s) for s, e in segs)
 
+    font_fam = str(st.get("font_family") or "Poppins ExtraBold").replace(",", " ").replace("\n", " ").replace("\r", " ").strip() or "Poppins ExtraBold"
     if st.get("box"):
         # BorderStyle 3 = kotak solid; libass memakai OutlineColour sebagai warna kotak
-        cap_style = (f"Style: Cap,{st['font_family']},{size},{base},{base},{ass_color(st['outline_color'])},"
+        cap_style = (f"Style: Cap,{font_fam},{size},{base},{base},{ass_color(st['outline_color'])},"
                      f"&H00000000,{-1 if st['bold'] else 0},0,0,0,100,100,0,0,3,{outline},0,5,40,40,0,1\n")
     else:
-        cap_style = (f"Style: Cap,{st['font_family']},{size},{base},{base},{ass_color(st['outline_color'])},"
+        cap_style = (f"Style: Cap,{font_fam},{size},{base},{base},{ass_color(st['outline_color'])},"
                      f"&H80000000,{-1 if st['bold'] else 0},0,0,0,100,100,0,0,1,{outline},{max(1, outline // 2)},"
                      "5,40,40,0,1\n")
     tsize = max(16, round(76 * scale))
@@ -182,7 +187,8 @@ def build_ass(words, clip_start, clip_end, width, height, style=None, overrides=
                     elif anim == "karaoke" and k < wi:
                         parts.append(f"{{\\c{hi}}}{txt}{{\\c{base}}}")
                     elif is_kw:
-                        parts.append(f"{{\\b1\\c{hi}}}{txt}{{\\b0\\c{base}}}")
+                        reset_b = "\\b1" if st.get("bold") else "\\b0"
+                        parts.append(f"{{\\b1\\c{hi}}}{txt}{{{reset_b}\\c{base}}}")
                     else:
                         parts.append(txt)
                 text = " ".join(parts)

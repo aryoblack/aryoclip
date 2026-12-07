@@ -83,6 +83,11 @@ def map_translation_to_overrides(chunks: list[list[tuple[int, dict]]], translate
         if not raw:
             continue
         tokens = [t for t in raw.split() if t]
+        # Bahasa tanpa spasi (Jepang/Mandarin): bagi merata ke jumlah slot jika hanya 1 token panjang
+        if len(tokens) == 1 and len(chunk) > 1 and len(raw) >= len(chunk):
+            n = len(chunk)
+            tokens = [raw[(i * len(raw)) // n : ((i + 1) * len(raw)) // n] for i in range(n)]
+            tokens = [t for t in tokens if t]
         if not tokens:
             continue
         mapped = _distribute_words(tokens, len(chunk))

@@ -1,8 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::collections::{hash_map::RandomState, HashMap, VecDeque};
+use std::collections::{HashMap, VecDeque};
 use std::fs;
-use std::hash::{BuildHasher, Hasher};
 use std::io::{BufRead, BufReader};
 use std::net::TcpListener;
 use std::path::{Path, PathBuf};
@@ -58,23 +57,39 @@ struct AppState {
     data_dir: PathBuf,
 }
 
+fn terminate_child(mut ch: Child) {
+    #[cfg(windows)]
+    {
+        let pid = ch.id();
+        let mut kill_tree = Command::new("taskkill");
+        kill_tree
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(CREATE_NO_WINDOW);
+        let _ = kill_tree.status();
+    }
+    let _ = ch.kill();
+    let _ = ch.wait();
+}
+
 impl Drop for AppState {
     fn drop(&mut self) {
         if let Ok(mut guard) = self.child.lock() {
-            if let Some(mut ch) = guard.take() {
-                let _ = ch.kill();
+            if let Some(ch) = guard.take() {
+                terminate_child(ch);
             }
         }
     }
 }
 
 fn gen_token() -> String {
+    use rand::RngCore;
+    let mut bytes = [0u8; 24];
+    rand::rngs::OsRng.fill_bytes(&mut bytes);
     let mut out = String::with_capacity(48);
-    for i in 0..3u64 {
-        let mut h = RandomState::new().build_hasher();
-        h.write_u64(i);
-        h.write_u32(std::process::id());
-        out.push_str(&format!("{:016x}", h.finish()));
+    for b in bytes {
+        out.push_str(&format!("{:02x}", b));
     }
     out
 }
@@ -1119,8 +1134,8 @@ fn main() {
         if let RunEvent::Exit = event {
             if let Some(st) = app_handle.try_state::<AppState>() {
                 if let Ok(mut guard) = st.child.lock() {
-                    if let Some(mut ch) = guard.take() {
-                        let _ = ch.kill();
+                    if let Some(ch) = guard.take() {
+                        terminate_child(ch);
                     }
                 }
             }

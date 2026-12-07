@@ -14,6 +14,7 @@ import re
 import shutil
 import sys
 import threading
+import time
 import zipfile
 from pathlib import Path
 
@@ -41,6 +42,8 @@ _state = {
     "error": None,
 }
 _cancel = threading.Event()
+_check_cache: dict = {"ts": 0.0, "ver": None, "data": None}
+_CHECK_CACHE_TTL_S = 300.0
 
 
 def ver_tuple(v: str | None) -> tuple[int, ...]:
@@ -88,14 +91,68 @@ def _safe_url(asset: dict | None) -> str | None:
     return u if (u and u.startswith(ALLOWED_HOSTS)) else None
 
 
+def _check_via_web_fallback(current_version: str, headers: dict, releases_url: str) -> dict | None:
+    """Fallback tanpa api.github.com saat rate limit 403 tercapai (mengikuti redirect /releases/latest)."""
+    try:
+        r = httpx.get(
+            f"{releases_url}/latest",
+            headers={"User-Agent": headers.get("User-Agent", f"AryoClip/{current_version}")},
+            timeout=15,
+            follow_redirects=True,
+        )
+        if r.status_code != 200:
+            return None
+        final_url = str(r.url)
+        m = re.search(r"/releases/tag/([^/?#]+)", final_url)
+        if not m:
+            return None
+        tag_name = m.group(1)
+        latest = tag_name.lstrip("vV")
+        has_update = bool(latest) and ver_tuple(latest) > ver_tuple(current_version)
+        assets = []
+        ea = httpx.get(
+            f"{releases_url}/expanded_assets/{tag_name}",
+            headers={"User-Agent": headers.get("User-Agent", f"AryoClip/{current_version}")},
+            timeout=15,
+            follow_redirects=True,
+        )
+        if ea.status_code == 200:
+            seen = set()
+            for href in re.findall(r'href="(/[^"]+/releases/download/[^"]+)"', ea.text):
+                if href in seen:
+                    continue
+                seen.add(href)
+                name = href.rsplit("/", 1)[-1]
+                assets.append({"name": name, "browser_download_url": f"https://github.com{href}", "size": 0})
+        return {
+            "tag_name": tag_name,
+            "name": f"AryoClip {tag_name}",
+            "html_url": final_url,
+            "published_at": None,
+            "assets": assets,
+            "_has_update": has_update,
+        }
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def check(current_version: str) -> dict:
     """Cek versi terbaru & aset patch/installer + SHA256SUMS dari GitHub Releases."""
+    now_ts = time.monotonic()
+    if (
+        _check_cache["data"] is not None
+        and _check_cache["ver"] == current_version
+        and (now_ts - _check_cache["ts"]) < _CHECK_CACHE_TTL_S
+    ):
+        return dict(_check_cache["data"])
+
     releases_url = f"https://github.com/{GITHUB_REPO}/releases"
     headers = {"Accept": "application/vnd.github+json", "User-Agent": f"AryoClip/{current_version}"}
     r = httpx.get(
         f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest",
         headers=headers, timeout=15, follow_redirects=True,
     )
+    rel = None
     if r.status_code == 404:
         rt = httpx.get(
             f"https://api.github.com/repos/{GITHUB_REPO}/tags?per_page=1",
@@ -117,9 +174,12 @@ def check(current_version: str) -> dict:
             "message": "Rilis sedang dibangun di GitHub Actions." if has_update else None,
         }
     if r.status_code == 403:
-        raise RuntimeError("Batas cek GitHub tercapai, coba lagi beberapa menit lagi.")
-    r.raise_for_status()
-    rel = r.json()
+        rel = _check_via_web_fallback(current_version, headers, releases_url)
+        if rel is None:
+            raise RuntimeError("Batas cek GitHub tercapai, coba lagi beberapa menit lagi.")
+    else:
+        r.raise_for_status()
+        rel = r.json()
     latest = (rel.get("tag_name") or rel.get("name") or "").lstrip("vV")
     has_update = bool(latest) and ver_tuple(latest) > ver_tuple(current_version)
 
@@ -151,7 +211,7 @@ def check(current_version: str) -> dict:
         mode = None
         chosen, chosen_url = None, None
 
-    return {
+    out = {
         "current": current_version,
         "shell_version": SHELL_VERSION or current_version,
         "latest": latest or current_version,
@@ -170,6 +230,8 @@ def check(current_version: str) -> dict:
         "checksum_url": checksum_url,
         "checksum_urls": sums_urls,
     }
+    _check_cache.update({"ts": now_ts, "ver": current_version, "data": out})
+    return dict(out)
 
 
 def status() -> dict:

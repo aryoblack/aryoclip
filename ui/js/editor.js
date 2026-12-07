@@ -837,7 +837,11 @@ $('ed-seek').addEventListener('input', () => {
   $('ed-video').currentTime = m.srcT;
 });
 ['ed-title', 'ed-title-ov', 'ed-subs'].forEach((id) => $(id).addEventListener('input', drawOverlay));
-window.addEventListener('resize', () => { gcRenderBoxes(); drawOverlay(); });
+window.addEventListener('resize', () => {
+  if (!$('view-editor')?.classList.contains('on')) return;
+  gcRenderBoxes();
+  drawOverlay();
+});
 
 function renderWords() {
   const box = $('ed-words');

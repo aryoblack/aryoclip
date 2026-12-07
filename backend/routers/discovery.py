@@ -20,7 +20,7 @@ import db
 router = APIRouter(tags=["Viral Discovery"])
 
 VIRAL_NICHES: dict[str, dict[str, str]] = {
-    "trending_id": {"label": "Trending Indonesia", "query": "viral trending indonesia terbaru 2026"},
+    "trending_id": {"label": "Trending Indonesia", "query": f"viral trending indonesia terbaru {time.localtime().tm_year}"},
     "podcast": {"label": "Podcast & Talkshow", "query": "podcast indonesia viral full episode"},
     "tech_ai": {"label": "AI & Teknologi", "query": "ai technology tutorial news explained"},
     "gaming": {"label": "Gaming Highlights", "query": "gaming stream highlights funny moments"},

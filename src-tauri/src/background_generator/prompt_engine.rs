@@ -40,18 +40,6 @@ impl PromptEngine {
                 cinematic_style: "Executive luxury cinema".into(),
                 footage_keywords: vec!["city skyline sunset".into(), "luxury architecture".into(), "modern office night".into()],
             }
-        } else if has_any(&["cinta", "sayang", "pasangan", "love", "romantic", "hati", "rindu"]) {
-            BackgroundIdea {
-                theme: "Love".into(),
-                mood: "Warm & Romantic".into(),
-                dominant_colors: vec!["#7c2d12".into(), "#fb7185".into()],
-                environment: "Quiet golden hour ocean beach with gentle waves".into(),
-                main_subject: "Distant silhouette walking along sunset shore".into(),
-                camera_movement: "Gentle pan right".into(),
-                lighting: "Soft warm sunset backlight".into(),
-                cinematic_style: "Dreamy romantic film".into(),
-                footage_keywords: vec!["sunset beach couple".into(), "ocean golden hour".into(), "warm sunset sky".into()],
-            }
         } else if has_any(&["islam", "allah", "doa", "sabar", "syukur", "masjid", "iman", "spiritual", "tenang"]) {
             BackgroundIdea {
                 theme: "Islamic".into(),
@@ -63,6 +51,18 @@ impl PromptEngine {
                 lighting: "Warm dawn lantern & sunrise glow".into(),
                 cinematic_style: "Calm spiritual cinema".into(),
                 footage_keywords: vec!["mosque sunrise".into(), "islamic architecture".into(), "calm desert dawn".into()],
+            }
+        } else if has_any(&["cinta", "sayang", "pasangan", "love", "romantic", "hati", "rindu"]) {
+            BackgroundIdea {
+                theme: "Love".into(),
+                mood: "Warm & Romantic".into(),
+                dominant_colors: vec!["#7c2d12".into(), "#fb7185".into()],
+                environment: "Quiet golden hour ocean beach with gentle waves".into(),
+                main_subject: "Distant silhouette walking along sunset shore".into(),
+                camera_movement: "Gentle pan right".into(),
+                lighting: "Soft warm sunset backlight".into(),
+                cinematic_style: "Dreamy romantic film".into(),
+                footage_keywords: vec!["sunset beach couple".into(), "ocean golden hour".into(), "warm sunset sky".into()],
             }
         } else if has_any(&["filosofi", "hidup", "alam", "hutan", "laut", "gunung", "langit", "philosophical"]) {
             BackgroundIdea {

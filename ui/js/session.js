@@ -192,6 +192,10 @@ export async function openSession(id) {
   if (S.es) S.es.close();
   S.es = new EventSource(media(`/sessions/${id}/events`));
   S.es.onmessage = (m) => onEvent(JSON.parse(m.data));
+  S.es.onerror = () => {
+    // Sinkronkan ulang status bila SSE terputus sementara
+    if (S.current === id) setTimeout(() => { if (S.current === id) renderSession(); }, 2500);
+  };
   clearInterval(S.RUN.timer);
   S.RUN.timer = setInterval(tickTime, 1000);
 }

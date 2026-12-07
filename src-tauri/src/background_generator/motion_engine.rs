@@ -65,7 +65,13 @@ impl MotionEngine {
         };
 
         let mut filters = vec![
-            format!("scale={}:{}", w * 2, h * 2),
+            format!(
+                "scale={}:{}:force_original_aspect_ratio=increase,crop={}:{}",
+                w * 2,
+                h * 2,
+                w * 2,
+                h * 2
+            ),
             zp,
             "setsar=1".to_string(),
         ];

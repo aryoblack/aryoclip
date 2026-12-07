@@ -9,7 +9,10 @@ export function show(view) {
     n.classList.toggle('on', on);
     if (on) n.setAttribute('aria-current', 'page'); else n.removeAttribute('aria-current');
   });
-  if (view !== 'session' && view !== 'editor' && S.es) { S.es.close(); S.es = null; }
+  if (view !== 'session' && view !== 'editor') {
+    if (S.es) { S.es.close(); S.es = null; }
+    if (S.RUN.timer) { clearInterval(S.RUN.timer); S.RUN.timer = null; }
+  }
   if (view !== 'editor') { const v = $('ed-video'); if (v) v.pause(); }
   if (view === 'dashboard') hooks.loadDashboard?.();
   if (view === 'discovery') hooks.loadDiscovery?.();

@@ -1,4 +1,4 @@
-import { $, K, api, hooks, isWeb, media, toast } from './core.js';
+import { $, K, api, hooks, isWeb, media, toast, uploadFile } from './core.js';
 
 let pickedFile = null;
 let pickedAudio = null;
@@ -45,24 +45,18 @@ $('nar-open-vs')?.addEventListener('click', () => hooks.show?.('voice-studio'));
 
 async function resolveVideoPath() {
   if (!pickedFile) throw new Error('Pilih file video rekaman hening terlebih dahulu');
-  if (!isWeb) return pickedFile;
-  const fd = new FormData();
-  fd.append('file', pickedFile);
-  const res = await fetch('/api/web-upload/video', { method: 'POST', body: fd });
-  if (!res.ok) throw new Error('Gagal mengunggah video ke server lokal');
-  const data = await res.json();
-  return data.path;
+  if (!isWeb || typeof pickedFile === 'string') return pickedFile;
+  const uploaded = await uploadFile('video', pickedFile);
+  pickedFile = uploaded.path;
+  return uploaded.path;
 }
 
 async function resolveAudioPath() {
   if (!pickedAudio) return null;
   if (!isWeb || typeof pickedAudio === 'string') return pickedAudio;
-  const fd = new FormData();
-  fd.append('file', pickedAudio);
-  const res = await fetch('/api/web-upload/audio', { method: 'POST', body: fd });
-  if (!res.ok) throw new Error('Gagal mengunggah file suara ke server lokal');
-  const data = await res.json();
-  return data.path;
+  const uploaded = await uploadFile('audio', pickedAudio);
+  pickedAudio = uploaded.path;
+  return uploaded.path;
 }
 
 $('nar-pick-audio')?.addEventListener('click', async () => {

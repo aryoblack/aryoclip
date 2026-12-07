@@ -27,6 +27,7 @@ from transcribe import transcribe_online
 _q: "queue.Queue[tuple]" = queue.Queue()
 _jobs: dict[str, Job] = {}
 _events: dict[str, list] = {}
+_event_seq: dict[str, int] = {}
 _cond = threading.Condition()
 _jobs_lock = threading.Lock()
 
@@ -36,11 +37,11 @@ _jobs_lock = threading.Lock()
 def emit(session_id, kind, **data):
     with _cond:
         lst = _events.setdefault(session_id, [])
-        lst.append({"seq": len(lst), "kind": kind, "ts": time.time(), **data})
+        seq = _event_seq.get(session_id, 0)
+        _event_seq[session_id] = seq + 1
+        lst.append({"seq": seq, "kind": kind, "ts": time.time(), **data})
         if len(lst) > 2000:
             del lst[:500]
-            for i, e in enumerate(lst):
-                e["seq"] = i
         _cond.notify_all()
 
 
@@ -59,10 +60,12 @@ def progress(session_id, stage, pct, detail=None, force=False):
 def events_since(session_id, seq, timeout=15.0):
     with _cond:
         lst = _events.get(session_id, [])
-        if len(lst) <= seq:
+        out = [e for e in lst if e["seq"] >= seq]
+        if not out:
             _cond.wait(timeout)
             lst = _events.get(session_id, [])
-        return lst[seq:]
+            out = [e for e in lst if e["seq"] >= seq]
+        return out
 
 
 def log_line(session_id, text):
@@ -166,7 +169,8 @@ def create_session(params: dict) -> dict:
         "compile_mode": 1 if params.get("compile_mode") else 0,
     }
     db.update("sessions", sid, {"opts": json.dumps(opts)})
-    _jobs[sid] = Job()
+    with _jobs_lock:
+        _jobs[sid] = Job()
     _q.put(("pipeline", sid, opts))
     emit(sid, "stage", stage="queued")
     return db.one("SELECT * FROM sessions WHERE id=?", (sid,))
@@ -175,6 +179,8 @@ def create_session(params: dict) -> dict:
 def retry(session_id):
     """Ulangi pipeline sesi yang gagal/dibatalkan dengan pilihan yang sama."""
     s = db.one("SELECT * FROM sessions WHERE id=?", (session_id,))
+    if not s:
+        raise ValueError("Sesi tidak ditemukan")
     opts = json.loads(s.get("opts") or "{}")
     st = db.get_settings()
     opts = {"format": "face916", "resolution": st["resolution"], "subtitle_on": 1, "subtitle_lang": "",

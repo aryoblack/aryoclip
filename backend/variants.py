@@ -114,7 +114,7 @@ def retry(vid: str):
 @router.get("/exports/{vid}/download")
 def download(vid: str):
     row = db.one("SELECT output FROM export_jobs WHERE id=? AND status='done'", (vid,))
-    if not row or not Path(row["output"]).is_file():
+    if not row or not row["output"] or not Path(row["output"]).is_file():
         raise HTTPException(404, "Hasil ekspor belum tersedia")
     path = Path(row["output"])
     return FileResponse(path, filename=path.name, media_type="video/mp4")
@@ -165,7 +165,11 @@ def run(vid, attempt):
                 logo.write_bytes(base64.b64decode(wm.pop("png")))
                 wm["image"] = str(logo)
             analysis = None
-            manual = clip["format"] == "gaming916" and json.loads(clip["gaming_crop"]).get("mode") == "manual"
+            try:
+                gc = json.loads(clip.get("gaming_crop") or "{}")
+            except (TypeError, ValueError):
+                gc = {}
+            manual = clip["format"] == "gaming916" and isinstance(gc, dict) and gc.get("mode") == "manual"
             if clip["face_tracking"] and clip["format"] in pipeline.TRACKED and not manual:
                 segments = pipeline.clip_segments(clip, session["duration_s"])
                 key = json.dumps([str(src), snap["source_signature"], info["width"], info["height"],
