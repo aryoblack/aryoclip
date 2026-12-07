@@ -62,6 +62,7 @@ async def upload(
         "video": {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"},
         "logo": {".png", ".jpg", ".jpeg", ".webp"},
         "bgm": {".mp3", ".wav", ".m4a", ".aac", ".ogg"},
+        "audio": {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".webm"},
     }
     if Path(filename).suffix.lower() not in formats.get(kind, set()):
         raise HTTPException(400, "Format file belum didukung")
@@ -90,6 +91,12 @@ async def upload(
             return await run_in_threadpool(server.put_watermark_image, server.PathIn(path=str(source)))
         if kind == "bgm":
             return await run_in_threadpool(server.put_bgm_audio, server.PathIn(path=str(source)))
+        if kind == "audio":
+            from routers.audio import _audio_dir  # noqa: PLC0415
+
+            dest = _audio_dir() / f"upload_{directory.name}_{source.name}"
+            shutil.copy2(source, dest)
+            return {"path": str(dest)}
         options.file_path = str(source)
         options.url = None
         result = await run_in_threadpool(server.create_session, options)

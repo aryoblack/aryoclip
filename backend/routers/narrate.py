@@ -33,18 +33,43 @@ class NarrateScriptIn(BaseModel):
     file_path: str
     topic: str = ""
     language: Literal["id", "en"] = "id"
+    narration_style: str = "Casual"
 
 
 @router.post("/narrate/script")
 def make_narration_script(body: NarrateScriptIn):
     src = _check_video_path(body.file_path)
     dur = narrator.probe_duration(src)
-    frames = narrator.extract_keyframes(src, count=4)
+    frame_count = 8 if dur >= 30 else 6
+    frames = narrator.extract_keyframes(src, count=frame_count)
     st = db.get_settings()
     provider = st.get("provider") or "groq"
     model = st.get("model") or "llama-3.3-70b-versatile"
-    script = narrator.generate_narration_script(frames, body.topic, body.language, dur, provider, model)
-    return {"script": script, "duration_s": round(dur, 1), "frames_used": len(frames)}
+    topic = body.topic.strip()
+    if body.narration_style and body.narration_style != "Casual":
+        topic = f"{topic} (Gaya narasi: {body.narration_style})".strip()
+    script, vision_used, note = narrator.generate_narration_script(
+        frames, topic, body.language, dur, provider, model
+    )
+    return {
+        "script": script,
+        "duration_s": round(dur, 1),
+        "frames_used": len(frames),
+        "vision_used": vision_used,
+        "note": note,
+    }
+
+
+def _synthesize_for_narrate(text: str, out_dir: Path, language: str = "id", voice: str | None = None) -> Path:
+    v = (voice or "").strip()
+    if v.startswith("profile:"):
+        from voice_studio import profiles, tts_providers  # noqa: PLC0415
+
+        pid = v.split(":", 1)[1].strip()
+        prof = profiles.get_profile(pid)
+        prov = tts_providers.get_voice_provider(prof.get("provider"))
+        return prov.synthesize(text, out_dir, language=language, profile=prof)
+    return narrator.synthesize_tts(text, out_dir, language=language, voice=voice)
 
 
 class NarrateSampleIn(BaseModel):
@@ -55,7 +80,21 @@ class NarrateSampleIn(BaseModel):
 
 @router.get("/narrate/voices")
 def get_narrate_voices():
-    return {"voices": narrator.list_tts_voices()}
+    voices: list[dict] = []
+    try:
+        from voice_studio import profiles  # noqa: PLC0415
+
+        for p in profiles.list_profiles():
+            voices.append({
+                "id": f"profile:{p['id']}",
+                "label": f"Profil Suara: {p['name']} ({p['provider']})",
+                "language": p.get("language") or "id",
+                "engine": p.get("provider") or "edge-tts",
+            })
+    except Exception:  # noqa: BLE001
+        pass
+    voices.extend(narrator.list_tts_voices())
+    return {"voices": voices}
 
 
 @router.post("/narrate/sample")
@@ -71,7 +110,14 @@ def make_narrate_sample(body: NarrateSampleIn):
     sid = db.new_id()[:8]
     out_dir = _narrate_dir()
     with tempfile.TemporaryDirectory(prefix="aryoclip-sample-") as td:
-        audio = narrator.synthesize_tts(sample_text, Path(td), language=body.language, voice=body.voice)
+        try:
+            audio = _synthesize_for_narrate(sample_text, Path(td), language=body.language, voice=body.voice)
+        except KeyError:
+            raise HTTPException(404, "Profil suara tidak ditemukan") from None
+        except PermissionError as exc:
+            raise HTTPException(403, str(exc)) from None
+        except Exception as exc:  # noqa: BLE001
+            raise HTTPException(400, str(exc)) from None
         target = out_dir / f"sample_{sid}{audio.suffix}"
         target.write_bytes(audio.read_bytes())
     return {"audio_url": f"/narrate/audio/{target.name}", "voice": body.voice}
@@ -128,7 +174,7 @@ def render_narration(body: NarrateRenderIn):
                 if not words and script:
                     words = narrator.build_timed_words(script, audio_dur)
             else:
-                audio_path = narrator.synthesize_tts(script, td_path / "tts", language=body.language, voice=body.voice)
+                audio_path = _synthesize_for_narrate(script, td_path / "tts", language=body.language, voice=body.voice)
                 audio_dur = narrator.probe_duration(audio_path)
                 words = narrator.build_timed_words(script, audio_dur)
             _, srt_text = narrator.render_narrated_video(

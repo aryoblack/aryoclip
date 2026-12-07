@@ -65,6 +65,18 @@ def init():
         c.executescript(SCHEMA.read_text(encoding="utf-8"))
     _migrate(c)
     c.executescript(SCHEMA.with_name("export_schema.sql").read_text(encoding="utf-8"))
+    qschema = SCHEMA.parent / "quote_video" / "quote_schema.sql"
+    if qschema.is_file():
+        c.executescript(qschema.read_text(encoding="utf-8"))
+    acschema = SCHEMA.parent / "autoclipper" / "autoclipper_schema.sql"
+    if acschema.is_file():
+        c.executescript(acschema.read_text(encoding="utf-8"))
+    thschema = SCHEMA.parent / "thumbnail_schema.sql"
+    if thschema.is_file():
+        c.executescript(thschema.read_text(encoding="utf-8"))
+    vsschema = SCHEMA.parent / "voice_studio_schema.sql"
+    if vsschema.is_file():
+        c.executescript(vsschema.read_text(encoding="utf-8"))
     # sesi yang terputus karena app ditutup paksa: tandai error, jangan menggantung
     c.execute(
         "UPDATE sessions SET stage='error', error='App ditutup saat proses berjalan', updated_at=? "
@@ -72,6 +84,12 @@ def init():
         (now(),),
     )
     c.execute("UPDATE clips SET status='failed', error='App ditutup saat render' WHERE status IN ('tracking','rendering')")
+    if vsschema.is_file():
+        c.execute(
+            "UPDATE voiceover_projects SET status='error', error='App ditutup saat proses berjalan', updated_at=? "
+            "WHERE status IN ('analyzing','scripting','synthesizing','syncing','mixing','running')",
+            (now(),),
+        )
     c.commit()
 
 
@@ -112,13 +130,25 @@ def _migrate(c):
           privacy_status TEXT NOT NULL DEFAULT 'private',
           status         TEXT NOT NULL CHECK (status IN ('uploading','done','failed')),
           error          TEXT,
+          account_id     TEXT,
+          channel_id     TEXT,
+          channel_title  TEXT,
           created_at     TEXT NOT NULL
         )"""
     )
     c.execute("CREATE INDEX IF NOT EXISTS yt_uploads_clip_idx ON youtube_uploads (clip_id, created_at DESC)")
     c.commit()
+    _migrate_youtube_uploads_channel(c)
     _migrate_sessions_duration_check(c)
     _migrate_caption_styles_anim_check(c)
+
+
+def _migrate_youtube_uploads_channel(c):
+    cols = {r[1] for r in c.execute("PRAGMA table_info(youtube_uploads)").fetchall()}
+    for col in ("account_id", "channel_id", "channel_title"):
+        if col not in cols:
+            c.execute(f"ALTER TABLE youtube_uploads ADD COLUMN {col} TEXT")
+    c.commit()
 
 
 def _migrate_sessions_duration_check(c):

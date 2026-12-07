@@ -125,6 +125,12 @@ cp "$root"/backend/*.py "$root"/backend/*.sql "$engine/backend/"
 if [[ -d "$root/backend/routers" ]]; then
   cp -R "$root/backend/routers" "$engine/backend/routers"
 fi
+if [[ -d "$root/backend/quote_video" ]]; then
+  cp -R "$root/backend/quote_video" "$engine/backend/quote_video"
+fi
+if [[ -d "$root/backend/autoclipper" ]]; then
+  cp -R "$root/backend/autoclipper" "$engine/backend/autoclipper"
+fi
 
 # 8. uji import dengan interpreter yang akan dibundel.
 "$py" -c "import fastapi, uvicorn, yt_dlp, cv2, keyring, numpy, faster_whisper, ctranslate2; print('imports ok', cv2.__version__, yt_dlp.version.__version__)"

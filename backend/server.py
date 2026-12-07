@@ -26,14 +26,18 @@ import db  # noqa: E402
 import pipeline  # noqa: E402
 import styles  # noqa: E402
 from logging_util import get_logger, redact_secrets  # noqa: E402
+from routers import audio as audio_router  # noqa: E402
+from routers import autoclipper as autoclipper_router  # noqa: E402
 from routers import clips as clips_router  # noqa: E402
 from routers import dashboard as dashboard_router  # noqa: E402
 from routers import discovery as discovery_router  # noqa: E402
 from routers import narrate as narrate_router  # noqa: E402
+from routers import quote_video as quote_video_router  # noqa: E402
 from routers import sessions as sessions_router  # noqa: E402
 from routers import settings as settings_router  # noqa: E402
 from routers import styles as styles_router  # noqa: E402
 from routers import system as system_router  # noqa: E402
+from routers import voice_studio as voice_studio_router  # noqa: E402
 from routers import watchlist as watchlist_router  # noqa: E402
 from routers import youtube as youtube_router  # noqa: E402
 from variants import router as export_router  # noqa: E402
@@ -71,6 +75,10 @@ app.include_router(discovery_router.router)
 app.include_router(youtube_router.router)
 app.include_router(watchlist_router.router)
 app.include_router(narrate_router.router)
+app.include_router(voice_studio_router.router)
+app.include_router(audio_router.router)
+app.include_router(quote_video_router.router)
+app.include_router(autoclipper_router.router)
 app.include_router(export_router, tags=["Multi-Variant Exports"])
 
 app.add_middleware(
@@ -117,6 +125,14 @@ def startup():
     db.init()
     styles.seed()
     pipeline.start_worker()
+    from quote_video import niches as qv_niches, renderer as qv_renderer, templates as qv_templates  # noqa: PLC0415
+    qv_niches.seed_niches()
+    qv_templates.seed_templates()
+    qv_renderer.start_worker()
+    from autoclipper import clip_editor as ac_editor, publishing as ac_pub, queue as ac_queue  # noqa: PLC0415
+    ac_editor.seed_clip_templates()
+    ac_pub.start_publish_worker()
+    ac_queue.start_autoclipper_worker()
 
 
 def main():

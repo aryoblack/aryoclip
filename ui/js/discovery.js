@@ -159,7 +159,22 @@ async function loadTrending(refresh = false) {
             'div',
             { class: 'disc-thumb-wrap' },
             item.thumbnail
-              ? el('img', { class: 'disc-thumb', src: item.thumbnail, alt: item.title, loading: 'lazy' })
+              ? el('img', {
+                  class: 'disc-thumb',
+                  src: item.thumbnail,
+                  alt: item.title,
+                  loading: 'lazy',
+                  referrerpolicy: 'no-referrer',
+                  onerror: (ev) => {
+                    const img = ev.currentTarget;
+                    if (!img.dataset.fb && item.id) {
+                      img.dataset.fb = '1';
+                      img.src = `https://i.ytimg.com/vi/${item.id}/mqdefault.jpg`;
+                    } else {
+                      img.style.display = 'none';
+                    }
+                  },
+                })
               : el('div', { class: 'disc-thumb' }),
             el('span', { class: 'disc-score' }, item.clippable ? `CC BY · Viral ${item.viral_score}` : `Viral ${item.viral_score}`),
             item.duration_s ? el('span', { class: 'disc-dur tnum' }, fmtDur(item.duration_s)) : null,

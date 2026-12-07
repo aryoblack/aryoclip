@@ -643,4 +643,61 @@ $('side-update').onclick = () => {
 };
 if ($('about-repo')) $('about-repo').onclick = () => K.openExternal('https://github.com/aryoblack/aryoclip');
 
-hooks.loadSettings = loadSettings;
+async function loadMediaKeysStatus() {
+  if (!window.aryoclip?.mediaKeyStatus) return;
+  try {
+    const st = await window.aryoclip.mediaKeyStatus();
+    const elStat = $('set-el-stat');
+    const pxStat = $('set-px-stat');
+    const elInp = $('set-el-key');
+    const pxInp = $('set-px-key');
+    if (elStat) {
+      elStat.textContent = st.elevenlabs ? 'tersimpan' : 'kosong';
+      elStat.className = `st ${st.elevenlabs ? 'ok' : 'hint'}`;
+    }
+    if (pxStat) {
+      pxStat.textContent = st.pexels ? 'tersimpan' : 'kosong';
+      pxStat.className = `st ${st.pexels ? 'ok' : 'hint'}`;
+    }
+    if (elInp) elInp.placeholder = st.elevenlabs ? 'tersimpan (isi untuk mengganti)' : 'tempel ElevenLabs API key';
+    if (pxInp) pxInp.placeholder = st.pexels ? 'tersimpan (isi untuk mengganti)' : 'tempel Pexels API key';
+  } catch { /* ignore */ }
+}
+
+$('el-key-link')?.addEventListener('click', (ev) => {
+  ev.preventDefault();
+  K.openExternal('https://elevenlabs.io/app/settings/api-keys');
+});
+$('px-key-link')?.addEventListener('click', (ev) => {
+  ev.preventDefault();
+  K.openExternal('https://www.pexels.com/api/');
+});
+
+$('set-el-save')?.addEventListener('click', async () => {
+  try {
+    const val = ($('set-el-key')?.value || '').trim();
+    await window.aryoclip?.saveMediaKey?.('elevenlabs', val);
+    if ($('set-el-key')) $('set-el-key').value = '';
+    toast(val ? 'API Key ElevenLabs disimpan di Credential Manager.' : 'API Key ElevenLabs dihapus.');
+    loadMediaKeysStatus();
+  } catch (e) {
+    toast(`Gagal simpan ElevenLabs key: ${e}`, true);
+  }
+});
+
+$('set-px-save')?.addEventListener('click', async () => {
+  try {
+    const val = ($('set-px-key')?.value || '').trim();
+    await window.aryoclip?.saveMediaKey?.('pexels', val);
+    if ($('set-px-key')) $('set-px-key').value = '';
+    toast(val ? 'API Key Pexels disimpan di Credential Manager.' : 'API Key Pexels dihapus.');
+    loadMediaKeysStatus();
+  } catch (e) {
+    toast(`Gagal simpan Pexels key: ${e}`, true);
+  }
+});
+
+hooks.loadSettings = async () => {
+  await loadSettings();
+  await loadMediaKeysStatus();
+};

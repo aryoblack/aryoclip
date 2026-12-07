@@ -7,7 +7,8 @@
   "license": "MIT",
   "private": true,
   "scripts": {
-    "start": "tauri dev",
+    "pretauri:dev": "powershell -NoProfile -Command \"Stop-Process -Name aryoclip -Force -ErrorAction SilentlyContinue; Get-Process -Name python -ErrorAction SilentlyContinue | Where-Object { $_.Path -like '*\\src-tauri\\target\\*' } | Stop-Process -Force -ErrorAction SilentlyContinue; exit 0\"",
+    "start": "npm run tauri:dev",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
     "build": "tauri build",

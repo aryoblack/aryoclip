@@ -38,16 +38,22 @@ export async function loadQueue() {
   clearTimeout(queueTimer);
   const sessBox = $('queue-sessions');
   const expBox = $('queue-exports');
+  const acBox = $('queue-autoclipper');
   if (!sessBox || !expBox) return;
 
   try {
-    const data = await api('/queue');
+    const [data, acData] = await Promise.all([
+      api('/queue'),
+      api('/api/autoclipper/v1/jobs?limit=30').catch(() => ({ jobs: [] })),
+    ]);
     const sessions = data.sessions || [];
     const exportsList = data.exports || [];
+    const acJobs = acData.jobs || [];
 
     const activeCount =
       sessions.filter((s) => RUNNING.includes(s.status)).length +
-      exportsList.filter((e) => e.status === 'queued' || e.status === 'running').length;
+      exportsList.filter((e) => e.status === 'queued' || e.status === 'running').length +
+      acJobs.filter((j) => j.status === 'pending' || j.status === 'running' || j.status === 'retry_wait').length;
 
     const badge = $('queue-badge');
     if (badge) {
@@ -122,6 +128,65 @@ export async function loadQueue() {
           );
         }),
       );
+    }
+
+    if (acBox) {
+      if (!acJobs.length) {
+        acBox.replaceChildren(el('div', { class: 'empty-state' }, el('p', {}, 'Belum ada job AI Auto Clipper di antrean.')));
+      } else {
+        acBox.replaceChildren(
+          ...acJobs.map((j) => {
+            const pct = j.status === 'completed' ? 100 : Math.floor(j.progress || 0);
+            const isActive = j.status === 'pending' || j.status === 'running' || j.status === 'retry_wait';
+            const actRow = el('div', { class: 'row' });
+            if (isActive) {
+              actRow.append(
+                el('button', {
+                  class: 'ghost sm',
+                  type: 'button',
+                  onclick: async () => {
+                    await api(`/api/autoclipper/v1/jobs/${j.id}/cancel`, { method: 'POST' });
+                    toast('Job Auto Clipper dibatalkan');
+                    loadQueue();
+                  },
+                }, 'Batal'),
+              );
+            } else if (j.status === 'failed' || j.status === 'cancelled') {
+              actRow.append(
+                el('button', {
+                  class: 'ghost sm',
+                  type: 'button',
+                  onclick: async () => {
+                    await api(`/api/autoclipper/v1/jobs/${j.id}/retry`, { method: 'POST' });
+                    toast('Job Auto Clipper dijadwalkan ulang');
+                    loadQueue();
+                  },
+                }, 'Retry'),
+              );
+            }
+            const pillCls = j.status === 'completed' ? 'badge-pill ok' : j.status === 'failed' ? 'badge-pill bad' : isActive ? 'badge-pill run' : 'badge-pill';
+            return el(
+              'div',
+              { class: 'queue-item' },
+              el(
+                'div',
+                { class: 'row between' },
+                el('b', { class: 'clamp1' }, `${j.job_type}${j.campaign_name ? ' · ' + j.campaign_name : ''}`),
+                el('span', { class: pillCls }, j.status),
+              ),
+              el(
+                'div',
+                { class: 'queue-meta' },
+                el('span', {}, j.current_step || j.status),
+                el('span', { class: 'tnum' }, `${pct}%`),
+              ),
+              el('div', { class: 'meter' }, el('span', { style: `width:${pct}%` })),
+              j.last_error ? el('div', { class: 'queue-err' }, j.last_error) : null,
+              actRow,
+            );
+          }),
+        );
+      }
     }
 
     const view = $('view-queue');

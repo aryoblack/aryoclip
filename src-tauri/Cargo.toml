@@ -5,6 +5,19 @@ description = "AryoClip — AI-Powered Video Clipping Studio by Aryo Coding"
 authors = ["Aryo Coding"]
 license = "MIT"
 edition = "2021"
+default-run = "aryoclip"
+
+[lib]
+name = "aryoclip_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "aryoclip"
+path = "src/main.rs"
+
+[[bin]]
+name = "aryoclip-worker"
+path = "src/bin/aryoclip_worker.rs"
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -14,3 +27,32 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tokio = { version = "1.43", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream", "multipart"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1.11", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+thiserror = "2.0"
+async-trait = "0.1"
+sha2 = "0.10"
+base64 = "0.22"
+rand = "0.8"
+url = "2.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+subtle = "2.6"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+ab_glyph = "0.2"
+
+[dev-dependencies]
+tempfile = "3.14"
+wiremock = "0.6"
+
+[target.'cfg(windows)'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3.6", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3.6", features = ["sync-secret-service", "crypto-rust"] }

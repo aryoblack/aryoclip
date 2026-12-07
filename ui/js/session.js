@@ -142,6 +142,7 @@ function clipCard(c, running) {
     note ? el('div', { class: 'sub' }, note) : null,
     el('div', { class: 'actions' },
       el('button', { class: 'primary sm', disabled: running, onclick: () => hooks.openEditor(c.id) }, 'Edit'),
+      el('button', { class: 'ghost sm', disabled: running, onclick: () => hooks.openThumbnailStudio?.(c.id) }, 'AI Thumbnail'),
       c.output_path && isWeb ? el('a', { class: 'ghost sm', href: media(`/clips/${c.id}/video`), download: c.output_path.split('/').pop() }, 'Unduh MP4') : null,
       c.output_path && !isWeb ? el('button', { class: 'ghost sm', onclick: () => K.showItem(c.output_path) }, 'Tampilkan file') : null,
       c.social_caption ? el('button', { class: 'ghost sm', onclick: async () => {

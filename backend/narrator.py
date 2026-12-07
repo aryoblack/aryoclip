@@ -36,13 +36,13 @@ def probe_duration(video_path: Path) -> float:
         return 10.0
 
 
-def extract_keyframes(video_path: Path, count: int = 4) -> list[str]:
-    """Ambil maksimal `count` frame JPEG (base64) merata sepanjang video."""
+def extract_keyframes(video_path: Path, count: int = 6) -> list[tuple[float, str]]:
+    """Ambil maksimal `count` frame JPEG (timestamp_s, base64) merata sepanjang video."""
     if not video_path.is_file():
         raise FileNotFoundError(f"Video tidak ditemukan: {video_path}")
     dur = probe_duration(video_path)
-    n = max(1, min(6, int(count)))
-    frames_b64: list[str] = []
+    n = max(1, min(8, int(count)))
+    frames: list[tuple[float, str]] = []
     with tempfile.TemporaryDirectory(prefix="aryoclip-kf-") as td:
         for i in range(n):
             ts = max(0.1, (dur * (i + 0.5)) / n)
@@ -51,78 +51,156 @@ def extract_keyframes(video_path: Path, count: int = 4) -> list[str]:
                 str(FFMPEG), "-y",
                 "-ss", f"{ts:.3f}",
                 "-i", str(video_path),
-                "-vf", "scale=640:-2",
-                "-frames:v", "1", "-q:v", "4",
+                "-vf", "scale=960:-2",
+                "-frames:v", "1", "-q:v", "3",
                 str(jpg),
             ]
             subprocess.run(cmd, capture_output=True, timeout=20)
             if jpg.is_file():
-                frames_b64.append(base64.b64encode(jpg.read_bytes()).decode("ascii"))
-    return frames_b64
+                frames.append((round(ts, 1), base64.b64encode(jpg.read_bytes()).decode("ascii")))
+    return frames
 
 
 def generate_narration_script(
-    frames_b64: list[str],
+    frames: list[tuple[float, str]] | list[str],
     topic: str,
     language: str,
     duration_s: float,
     provider_id: str,
     model: str,
-) -> str:
-    """Bangun naskah narasi singkat yang pas dengan durasi video."""
-    target_words = max(12, min(140, round(duration_s * 2.2)))
+) -> tuple[str, bool, str]:
+    """Bangun naskah narasi akurat dari isi frame video; kembalikan (script, vision_used, note)."""
+    target_words = max(14, min(160, round(duration_s * 2.2)))
     lang_name = "Bahasa Indonesia" if language == "id" else "English"
-    topic_hint = topic.strip() or "rekaman layar desktop / demo aplikasi"
+    topic_hint = topic.strip()
     sys_prompt = (
-        f"Kamu adalah penulis naskah voiceover profesional. Tulis naskah narasi dalam {lang_name} "
+        f"Kamu adalah penulis naskah voiceover yang sangat teliti. Tulis naskah narasi dalam {lang_name} "
         f"sekitar {target_words} kata untuk video berdurasi {duration_s:.0f} detik. "
+        "Baca teks, tombol, menu, atau aktivitas yang BENAR-BENAR terlihat pada gambar-gambar frame video secara berurutan. "
+        "Jangan mengarang fitur atau adegan yang tidak ada di gambar. "
         "Langsung tulis teks narasi yang siap dibacakan tanpa heading, bullet, atau timestamp."
     )
-    user_text = f"Topik / konteks video: {topic_hint}. Jelaskan langkah atau isi layar secara menarik dan ringkas."
+    user_intro = (
+        f"Konteks tambahan dari pengguna: {topic_hint}."
+        if topic_hint
+        else "Jelaskan apa yang terlihat di layar secara berurutan dari awal hingga akhir video."
+    )
+
+    norm_frames: list[tuple[float, str]] = [
+        (f if isinstance(f, tuple) else (0.0, f)) for f in (frames or [])
+    ]
 
     key = keys.get(provider_id)
+    vision_note = ""
     try:
         prov = ai_providers.get_provider(provider_id)
         if not key and not prov.spec.key_optional:
-            raise RuntimeError("No key")
+            return (
+                _fallback_script(topic_hint, language),
+                False,
+                f"API key {prov.spec.label} belum diisi — memakai naskah template.",
+            )
 
-        # Kirim multimodal jika ada keyframe & provider mendukung vision
-        if frames_b64 and provider_id in ("gemini", "openai", "openrouter"):
-            content: list[dict] = [{"type": "text", "text": user_text}]
-            for b64 in frames_b64[:4]:
-                content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
-            with httpx.Client(timeout=60) as client:
-                r = client.post(
-                    f"{prov.base_url()}/chat/completions",
-                    headers=prov.build_headers(key),
-                    json={
-                        "model": model,
-                        "messages": [
-                            {"role": "system", "content": sys_prompt},
-                            {"role": "user", "content": content},
-                        ],
-                        "temperature": 0.5,
-                    },
-                )
-            if r.status_code == 200:
-                txt = (r.json()["choices"][0]["message"].get("content") or "").strip()
-                if txt:
-                    return txt
+        if norm_frames:
+            if provider_id == "gemini":
+                parts: list[dict] = [{"text": f"{sys_prompt}\n\n{user_intro}"}]
+                for idx, (ts, b64) in enumerate(norm_frames[:8], 1):
+                    parts.append({"text": f"Frame {idx} (detik {ts:.1f}s):"})
+                    parts.append({"inline_data": {"mime_type": "image/jpeg", "data": b64}})
+                clean_model = model.removeprefix("models/")
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{clean_model}:generateContent"
+                with httpx.Client(timeout=60) as client:
+                    r = client.post(
+                        url,
+                        params={"key": key},
+                        json={
+                            "contents": [{"parts": parts}],
+                            "generationConfig": {"temperature": 0.2},
+                        },
+                    )
+                    if r.status_code == 404:
+                        # Model mungkin sudah pensiun untuk user baru: cari model generateContent aktif dari API key ini
+                        rm = client.get(
+                            "https://generativelanguage.googleapis.com/v1beta/models",
+                            params={"key": key},
+                        )
+                        if rm.status_code == 200:
+                            cands_m = [
+                                m.get("name", "").removeprefix("models/")
+                                for m in (rm.json() or {}).get("models") or []
+                                if "generateContent" in (m.get("supportedGenerationMethods") or [])
+                                and "gemini" in (m.get("name") or "").lower()
+                                and "embedding" not in (m.get("name") or "").lower()
+                            ]
+                            cands_m.sort(key=lambda n: (0 if "flash" in n else 1, n), reverse=False)
+                            # Prioritaskan versi terbaru (mis. 3.x / 2.5-pro) dan coba semua sampai ada yang aktif (bukan 404)
+                            cands_m.sort(key=lambda n: (0 if "flash" in n else 1, [-int(x) for x in __import__("re").findall(r"\d+", n)]))
+                            for alt in cands_m:
+                                if alt == clean_model:
+                                    continue
+                                r = client.post(
+                                    f"https://generativelanguage.googleapis.com/v1beta/models/{alt}:generateContent",
+                                    params={"key": key},
+                                    json={
+                                        "contents": [{"parts": parts}],
+                                        "generationConfig": {"temperature": 0.2},
+                                    },
+                                )
+                                if r.status_code == 200:
+                                    break
+                if r.status_code == 200:
+                    cands = (r.json() or {}).get("candidates") or []
+                    txt = "".join(
+                        p.get("text", "")
+                        for p in ((cands[0].get("content") or {}).get("parts") or [])
+                    ).strip() if cands else ""
+                    if txt:
+                        return txt, True, f"Dibuat dengan Gemini Vision ({len(norm_frames[:8])} frame)"
+                vision_note = f"Gemini Vision HTTP {r.status_code}: {r.text[:140]}"
+            else:
+                content: list[dict] = [{"type": "text", "text": user_intro}]
+                for idx, (ts, b64) in enumerate(norm_frames[:8], 1):
+                    content.append({"type": "text", "text": f"Frame {idx} (detik {ts:.1f}s):"})
+                    content.append({"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}})
+                with httpx.Client(timeout=60) as client:
+                    r = client.post(
+                        f"{prov.base_url()}/chat/completions",
+                        headers=prov.build_headers(key),
+                        json={
+                            "model": model,
+                            "messages": [
+                                {"role": "system", "content": sys_prompt},
+                                {"role": "user", "content": content},
+                            ],
+                            "temperature": 0.2,
+                        },
+                    )
+                if r.status_code == 200:
+                    txt = (r.json()["choices"][0]["message"].get("content") or "").strip()
+                    if txt:
+                        return txt, True, f"Dibuat dengan AI Vision ({len(norm_frames[:8])} frame)"
+                vision_note = f"Model {model} ({provider_id}) belum mendukung input gambar (HTTP {r.status_code})."
 
-        from proc import Job  # noqa: PLC0415
-        txt = prov.chat(model, key, sys_prompt, user_text, Job(), json_mode=False)
-        if txt:
-            return txt.strip()
-    except Exception:  # noqa: BLE001
-        pass
+        if topic_hint:
+            from proc import Job  # noqa: PLC0415
+            txt = prov.chat(model, key, sys_prompt, user_intro, Job(), json_mode=False)
+            if txt:
+                return txt.strip(), False, vision_note or "Dibuat dari topik teks (tanpa AI Vision)."
+    except Exception as exc:  # noqa: BLE001
+        vision_note = f"AI Vision gagal dihubungi ({exc.__class__.__name__})."
 
+    return _fallback_script(topic_hint, language), False, vision_note or "Memakai naskah template."
+
+
+def _fallback_script(topic_hint: str, language: str) -> str:
+    ctx = topic_hint or ("rekaman layar desktop ini" if language == "id" else "this screen recording")
     if language == "id":
         return (
-            f"Berikut adalah tampilan {topic_hint}. "
+            f"Berikut adalah tampilan {ctx}. "
             "Perhatikan alur utama yang ditampilkan di layar agar lebih mudah dipahami dan langsung dipraktikkan."
         )
     return (
-        f"Here is a walkthrough of {topic_hint}. "
+        f"Here is a walkthrough of {ctx}. "
         "Follow the key steps shown on screen so you can apply this workflow right away."
     )
 

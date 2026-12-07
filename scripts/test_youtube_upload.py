@@ -41,14 +41,26 @@ def test_youtube_oauth_and_upload():
     assert r_auth.status_code == 200
     assert "accounts.google.com/o/oauth2/v2/auth" in r_auth.json()["auth_url"]
 
-    # Seed fake token + dummy rendered video file
+    # Seed 2 accounts (multi-account) + dummy rendered video file
     creds = youtube._load_creds()
-    creds["refresh_token"] = "1//fake-refresh"
-    creds["access_token"] = "ya29.fake-access"
-    creds["expires_at"] = time.time() + 3600
-    creds["channel_id"] = "UC_TEST"
-    creds["channel_title"] = "Aryo Coding"
+    youtube._upsert_account(
+        creds,
+        {"access_token": "ya29.tok-a", "refresh_token": "1//rt-a", "expires_in": 3600},
+        {"channel_id": "UC_A", "channel_title": "Aryo Channel A"},
+    )
+    youtube._upsert_account(
+        creds,
+        {"access_token": "ya29.tok-b", "refresh_token": "1//rt-b", "expires_in": 3600},
+        {"channel_id": "UC_B", "channel_title": "Aryo Channel B"},
+    )
     youtube._save_creds(creds)
+
+    r_multi = client.get("/youtube/status", headers=h)
+    assert r_multi.status_code == 200 and len(r_multi.json()["accounts"]) == 2
+    assert r_multi.json()["active_account_id"] == "UC_B"
+
+    r_act = client.post("/youtube/accounts/UC_A/activate", headers=h)
+    assert r_act.status_code == 200 and r_act.json()["active_account_id"] == "UC_A"
 
     video_file = DATA_DIR / "clip.mp4"
     video_file.write_bytes(b"FAKE_MP4_DATA")
@@ -75,20 +87,25 @@ def test_youtube_oauth_and_upload():
     def fake_upload(fp, tok, title, description, tags, privacy_status, category_id, publish_at):
         captured["title"] = title
         captured["privacy_status"] = privacy_status
+        captured["tok"] = tok
         return {"id": "dQw4w9WgXcQ"}
 
     youtube._upload_video_file = fake_upload
     try:
         r_up = client.post(
             "/youtube/upload",
-            json={"clip_id": cid, "privacy_status": "private"},
+            json={"clip_id": cid, "account_id": "UC_B", "privacy_status": "private"},
             headers=h,
         )
         assert r_up.status_code == 200
         assert r_up.json()["url"] == "https://youtu.be/dQw4w9WgXcQ"
         assert "#Shorts" in captured["title"]
+        assert captured["tok"] == "ya29.tok-b"
     finally:
         youtube._upload_video_file = orig_upload
+
+    r_del = client.delete("/youtube/accounts/UC_B", headers=h)
+    assert r_del.status_code == 200 and r_del.json()["accounts_count"] == 1
 
     r_list = client.get(f"/youtube/uploads?clip_id={cid}", headers=h)
     assert r_list.status_code == 200 and len(r_list.json()["uploads"]) == 1

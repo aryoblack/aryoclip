@@ -119,12 +119,24 @@ export async function loadDashboard() {
   loadYoutubeAnalytics();
 }
 
-async function loadYoutubeAnalytics() {
+async function loadYoutubeAnalytics(selectedAccountId) {
   const sum = $('dash-yt-summary');
   const box = $('dash-yt-list');
+  const sel = $('dash-yt-channel');
   if (!box) return;
+  const accFilter = selectedAccountId !== undefined ? selectedAccountId : (sel?.value || '');
   try {
-    const data = await api('/youtube/analytics');
+    const qs = accFilter ? `?account_id=${encodeURIComponent(accFilter)}` : '';
+    const data = await api(`/youtube/analytics${qs}`);
+    if (sel) {
+      const prev = accFilter;
+      sel.replaceChildren(el('option', { value: '' }, 'Semua Channel'));
+      for (const a of (data.accounts || [])) {
+        sel.append(el('option', { value: a.id }, `${a.channel_title}${a.active ? ' (Aktif)' : ''}`));
+      }
+      sel.value = prev;
+      sel.classList.toggle('hidden', !data.connected || !(data.accounts || []).length);
+    }
     if (!data.connected) {
       if (sum) sum.textContent = '';
       box.replaceChildren(renderEmpty('Hubungkan akun YouTube di Pengaturan untuk melihat performa upload.', 'Pengaturan AI & YouTube', 'settings'));
@@ -135,11 +147,12 @@ async function loadYoutubeAnalytics() {
     }
     const vids = data.videos || [];
     if (!vids.length) {
-      box.replaceChildren(renderEmpty('Belum ada klip yang diupload ke YouTube.', null, null));
+      const emptyMsg = data.error || (accFilter ? 'Belum ada klip yang diupload ke channel ini.' : 'Belum ada klip yang diupload ke YouTube.');
+      box.replaceChildren(renderEmpty(emptyMsg, null, null));
       return;
     }
     box.replaceChildren(
-      ...vids.slice(0, 5).map((v) =>
+      ...vids.slice(0, 8).map((v) =>
         el(
           'button',
           { class: 'dash-row', type: 'button', onclick: () => K.openExternal(v.url) },
@@ -147,7 +160,11 @@ async function loadYoutubeAnalytics() {
             'div',
             { class: 'grow min0' },
             el('div', { class: 'dash-row-title clamp1' }, v.title),
-            el('div', { class: 'dash-row-meta' }, `${v.views} views · ${v.likes} likes · ${v.comments} komentar`),
+            el(
+              'div',
+              { class: 'dash-row-meta' },
+              `${!accFilter && v.channel_title ? `${v.channel_title} · ` : ''}${v.views} views · ${v.likes} likes · ${v.comments} komentar`,
+            ),
           ),
           el('span', { class: 'badge-pill ok' }, 'YouTube ↗'),
         ),
@@ -156,6 +173,7 @@ async function loadYoutubeAnalytics() {
   } catch { /* abaikan */ }
 }
 
+$('dash-yt-channel')?.addEventListener('change', (e) => loadYoutubeAnalytics(e.target.value));
 $('dash-new-btn')?.addEventListener('click', () => hooks.show?.('create'));
 $('dash-queue-btn')?.addEventListener('click', () => hooks.show?.('queue'));
 $('dash-settings-btn')?.addEventListener('click', () => hooks.show?.('settings'));

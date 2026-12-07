@@ -23,23 +23,25 @@ async function ensureNarrateReady() {
       } catch { /* abaikan */ }
     }
   }
-  if (!voicesLoaded) {
-    const vsel = $('nar-voice');
-    if (vsel) {
-      try {
-        const res = await api('/narrate/voices');
-        vsel.replaceChildren();
-        for (const v of res.voices || []) {
-          const opt = document.createElement('option');
-          opt.value = v.id;
-          opt.textContent = v.label;
-          vsel.append(opt);
-        }
-        voicesLoaded = true;
-      } catch { /* abaikan */ }
-    }
+  const vsel = $('nar-voice');
+  if (vsel) {
+    const prevVoice = vsel.value;
+    try {
+      const res = await api('/narrate/voices');
+      vsel.replaceChildren();
+      for (const v of res.voices || []) {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = v.label;
+        if (prevVoice && v.id === prevVoice) opt.selected = true;
+        vsel.append(opt);
+      }
+      voicesLoaded = true;
+    } catch { /* abaikan */ }
   }
 }
+
+$('nar-open-vs')?.addEventListener('click', () => hooks.show?.('voice-studio'));
 
 async function resolveVideoPath() {
   if (!pickedFile) throw new Error('Pilih file video rekaman hening terlebih dahulu');
@@ -99,10 +101,14 @@ $('nar-gen-script')?.addEventListener('click', async () => {
         file_path,
         topic: $('nar-topic')?.value || '',
         language: $('nar-lang')?.value || 'id',
+        narration_style: $('nar-preset')?.value || 'Casual',
       },
     });
     $('nar-script').value = res.script || '';
-    toast(`Naskah dibuat dari ${res.frames_used || 0} frame video (${res.duration_s}s).`);
+    const msg = res.vision_used
+      ? `Naskah dibuat akurat oleh AI Vision (${res.frames_used || 0} frame · ${res.duration_s}s).`
+      : (res.note || `Naskah dibuat (${res.duration_s}s).`);
+    toast(msg, !res.vision_used && !($('nar-topic')?.value || '').trim());
   } catch (err) {
     toast(err.message || 'Gagal membuat naskah', true);
   } finally {

@@ -13,9 +13,18 @@ export function show(view) {
   if (view === 'dashboard') hooks.loadDashboard?.();
   if (view === 'discovery') hooks.loadDiscovery?.();
   if (view === 'narrate') hooks.loadNarrate?.();
+  if (view === 'voice-studio') hooks.loadVoiceStudio?.();
+  if (view === 'quote') hooks.loadQuoteVideo?.();
+  if (view === 'bg-gen') hooks.loadBackgroundGenerator?.();
+  if (view === 'campaigns') hooks.loadCampaigns?.();
+  if (view === 'publishing') hooks.loadPublishing?.();
+  if (view === 'social-publisher') hooks.loadSocialPublisher?.();
+  if (view === 'thumbnail') hooks.loadThumbnailStudio?.();
+  if (view === 'analytics') hooks.loadAnalytics?.();
+  if (view === 'earnings') hooks.loadEarnings?.();
   if (view === 'queue') hooks.loadQueue?.();
   if (view === 'history') hooks.loadHistory?.();
-  if (view === 'settings') { hooks.loadSettings?.(); hooks.loadYoutubeStatus?.(); }
+  if (view === 'settings') { hooks.loadSettings?.(); hooks.loadYoutubeStatus?.(); hooks.loadAcSettings?.(); hooks.loadSocialOAuthSettings?.(); }
   if (view === 'create') hooks.refreshRunNote?.();
   document.querySelector('main').scrollTop = 0;
 }

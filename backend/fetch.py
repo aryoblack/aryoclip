@@ -108,6 +108,27 @@ def _friendly_browser_cookie_error(raw: str, browser: str) -> str:
     return f"Gagal baca cookies {browser}: {raw[:240]}"
 
 
+def _is_network_error(err_str: str) -> bool:
+    low = (err_str or "").lower()
+    return any(
+        k in low
+        for k in (
+            "10054",
+            "10053",
+            "10060",
+            "forcibly closed",
+            "connection reset",
+            "connection aborted",
+            "remotedisconnected",
+            "timed out",
+            "eof occurred",
+            "broken pipe",
+            "unable to download webpage",
+            "unable to download video data",
+        )
+    )
+
+
 def _friendly_download_error(raw: str, cookies_mode: str, cookies_browser: str) -> str:
     msg = _ANSI_RE.sub("", raw).replace("ERROR: ", "").strip()
     low = msg.lower()
@@ -128,6 +149,12 @@ def _friendly_download_error(raw: str, cookies_mode: str, cookies_browser: str) 
             "Video ini memerlukan akun YouTube yang login (batas usia / khusus anggota). "
             "Atur Cookies YouTube di Pengaturan lalu klik Coba lagi."
         )
+    if _is_network_error(low):
+        return (
+            "Koneksi ke server video terputus saat mengunduh (connection reset). "
+            "Periksa koneksi internet, matikan VPN/WARP atau proxy jika aktif, lalu klik Coba lagi — "
+            "atau unduh video secara manual lalu pilih file lokal."
+        )
     return f"Download gagal: {msg[:400]}"
 
 
@@ -146,6 +173,7 @@ def build_format(resolution: str, language: str | None = None) -> str:
         f"b[height<={max_h}]",
         "bv*+ba",
         "b",
+        "best",
     ])
     return "/".join(fmt_parts)
 
@@ -169,13 +197,21 @@ def download(url: str, work: Path, resolution: str, job, emit, language: str | N
         "merge_output_format": "mp4",
         "outtmpl": str(work / "source.%(ext)s"),
         "ffmpeg_location": str(BIN),
+        "remote_components": ["ejs:github"],
         "noplaylist": True,
         "quiet": True,
         "no_warnings": True,
         "noprogress": True,
         "progress_hooks": [hook],
         "socket_timeout": 30,
-        "retries": 3,
+        "retries": 10,
+        "fragment_retries": 10,
+        "http_chunk_size": 10 * 1024 * 1024,  # 10 MB chunks agar koneksi panjang tidak mudah diputus CDN
+        "retry_sleep_functions": {
+            "http": lambda n: min(8, 2 ** n),
+            "fragment": lambda n: min(8, 2 ** n),
+        },
+        "continuedl": True,
         "overwrites": True,
     }
     legacy_cookies = work.parent.parent / "cookies.txt"
@@ -185,16 +221,55 @@ def download(url: str, work: Path, resolution: str, job, emit, language: str | N
         opts["cookiesfrombrowser"] = (cookies_browser,)
     elif legacy_cookies.is_file():
         opts["cookiefile"] = str(legacy_cookies)
+
+    def _run_ydl(cur_opts: dict) -> tuple[dict, Path]:
+        try:
+            with yt_dlp.YoutubeDL(cur_opts) as ydl:
+                inf = ydl.extract_info(url, download=True)
+                p = Path(ydl.prepare_filename(inf)).with_suffix(".mp4")
+                return inf, p
+        except Cancelled:
+            raise
+        except Exception:
+            if job.cancelled.is_set():  # yt-dlp membungkus exception dari hook
+                raise Cancelled() from None
+            raise
+
     try:
-        with yt_dlp.YoutubeDL(opts) as ydl:
-            info = ydl.extract_info(url, download=True)
-            path = Path(ydl.prepare_filename(info)).with_suffix(".mp4")
+        info, path = _run_ydl(opts)
     except Cancelled:
         raise
     except Exception as e:  # noqa: BLE001
-        if job.cancelled.is_set():  # yt-dlp membungkus exception dari hook
-            raise Cancelled() from None
-        raise RuntimeError(_friendly_download_error(str(e), cookies_mode, cookies_browser)) from None
+        err_str = str(e)
+        if "requested format is not available" in err_str.lower():
+            # Fallback 1: coba format paling permisif; jika masih gagal karena client cookies, coba tanpa cookies
+            fb_opts = {**opts, "format": "bv*+ba/b/best"}
+            try:
+                info, path = _run_ydl(fb_opts)
+            except Cancelled:
+                raise
+            except Exception as e2:  # noqa: BLE001
+                if ("cookiesfrombrowser" in fb_opts or "cookiefile" in fb_opts) and "requested format is not available" in str(e2).lower():
+                    fb_nocookie = {k: v for k, v in fb_opts.items() if k not in ("cookiesfrombrowser", "cookiefile")}
+                    try:
+                        info, path = _run_ydl(fb_nocookie)
+                    except Cancelled:
+                        raise
+                    except Exception as e3:  # noqa: BLE001
+                        raise RuntimeError(_friendly_download_error(str(e3), cookies_mode, cookies_browser)) from None
+                else:
+                    raise RuntimeError(_friendly_download_error(str(e2), cookies_mode, cookies_browser)) from None
+        elif _is_network_error(err_str):
+            # Fallback 2: paksa IPv4 (sering mengatasi WinError 10054 pada jaringan dual-stack) dan lanjutkan .part
+            fb_ipv4 = {**opts, "source_address": "0.0.0.0"}
+            try:
+                info, path = _run_ydl(fb_ipv4)
+            except Cancelled:
+                raise
+            except Exception as e2:  # noqa: BLE001
+                raise RuntimeError(_friendly_download_error(str(e2), cookies_mode, cookies_browser)) from None
+        else:
+            raise RuntimeError(_friendly_download_error(err_str, cookies_mode, cookies_browser)) from None
     if not path.exists():
         cands = sorted(work.glob("source.*"), key=lambda p: p.stat().st_size, reverse=True)
         if not cands:

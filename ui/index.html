@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*; img-src 'self' data: blob: http://127.0.0.1:*; media-src http://127.0.0.1:*; font-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*; img-src 'self' data: blob: http://127.0.0.1:* https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com; media-src http://127.0.0.1:* blob: data:; font-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>AryoClip — AI-Powered Video Clipping Studio</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -26,13 +26,43 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard
   </button>
   <button class="nav" data-view="create">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Buat klip
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>AI Clip Studio
+  </button>
+  <button class="nav" data-view="thumbnail">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15l-5-5L5 20"/></svg>AI Thumbnail
+  </button>
+  <button class="nav hidden" data-view="campaigns" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h10v4H4zM4 17h13v2H4z"/></svg>Campaign Manager
+  </button>
+  <button class="nav hidden" data-view="publishing">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Publishing Center
+  </button>
+  <button class="nav hidden" data-view="social-publisher">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Social Publisher
+  </button>
+  <button class="nav hidden" data-view="analytics">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics
+  </button>
+  <button class="nav hidden" data-view="earnings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg>Earnings Tracker
   </button>
   <button class="nav" data-view="discovery">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Viral Radar
   </button>
   <button class="nav" data-view="narrate">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Narasi Hening
+  </button>
+  <button class="nav" data-view="voice-studio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M8 21h8M12 19v2"/><circle cx="19" cy="5" r="2"/></svg>Voice Studio
+  </button>
+  <button class="nav" data-view="quote">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10M7 12h7M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>AI Quote Video
+  </button>
+  <button class="nav" data-view="bg-gen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>AI Background
+  </button>
+  <button class="nav" data-view="audio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Extract Audio
   </button>
   <button class="nav" data-view="queue">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>Antrian <span id="queue-badge" class="nav-badge hidden">0</span>
@@ -90,8 +120,13 @@
     </div>
 
     <div class="block mt">
-      <div class="row between">
-        <h2>Performa YouTube</h2>
+      <div class="row between" style="gap:10px;flex-wrap:wrap">
+        <div class="row" style="gap:10px;align-items:center">
+          <h2>Performa YouTube</h2>
+          <select id="dash-yt-channel" class="sm" aria-label="Filter channel YouTube" style="max-width:220px">
+            <option value="">Semua Channel</option>
+          </select>
+        </div>
         <span id="dash-yt-summary" class="hint"></span>
       </div>
       <div id="dash-yt-list" class="dash-list"></div>
@@ -160,9 +195,12 @@
 
   <!-- Narasi Video Hening (AI Voiceover + Subtitle) -->
   <section id="view-narrate" class="view" aria-labelledby="nar-h">
-    <div>
-      <h1 id="nar-h">Narasi Video Hening</h1>
-      <p class="sub" style="margin:4px 0 0">Ubah rekaman layar tanpa suara menjadi video bernarasi AI lengkap dengan suara dan subtitle otomatis.</p>
+    <div class="row between">
+      <div>
+        <h1 id="nar-h">Narasi Video Hening</h1>
+        <p class="sub" style="margin:4px 0 0">Ubah rekaman layar tanpa suara menjadi video bernarasi AI lengkap dengan suara (termasuk Voice Profile) dan subtitle otomatis.</p>
+      </div>
+      <button id="nar-open-vs" class="ghost sm" type="button">Buka Voice Studio (Multi-Scene)</button>
     </div>
 
     <div class="block mt">
@@ -178,6 +216,17 @@
       </div>
       <div class="row mt">
         <input id="nar-topic" class="grow" type="text" placeholder="Topik / konteks rekaman (opsional, mis: Tutorial deploy FastAPI ke Docker)">
+        <select id="nar-preset" aria-label="Gaya narasi">
+          <option value="Casual" selected>Gaya: Casual</option>
+          <option value="Energetic">Gaya: Energetic</option>
+          <option value="Cinematic">Gaya: Cinematic</option>
+          <option value="Documentary">Gaya: Documentary</option>
+          <option value="Professional">Gaya: Professional</option>
+          <option value="Funny">Gaya: Funny</option>
+          <option value="Dramatic">Gaya: Dramatic</option>
+          <option value="Storytelling">Gaya: Storytelling</option>
+          <option value="Gaming Commentary">Gaya: Gaming Commentary</option>
+        </select>
         <button id="nar-gen-script" class="pri sm" type="button">1. Buat Naskah AI dari Video</button>
       </div>
       <div class="mt">
@@ -220,14 +269,1621 @@
     </div>
   </section>
 
+  <!-- Voice Studio (AI Automatic Voice Over & Voice Cloning) -->
+  <section id="view-voice-studio" class="view" aria-labelledby="vs-h">
+    <div class="row between">
+      <div>
+        <h1 id="vs-h">Voice Studio · AI Voice Over &amp; Cloning</h1>
+        <p class="sub" style="margin:4px 0 0">Analisis scene video, buat naskah otomatis, kloning profil suara, sinkronisasi timeline, dan export MP4 siap tayang.</p>
+      </div>
+      <div class="row">
+        <select id="vs-project-list" aria-label="Riwayat Project Voice Studio" style="max-width:220px">
+          <option value="">Project baru…</option>
+        </select>
+        <button id="vs-new-proj-btn" class="ghost sm" type="button">+ Project Baru</button>
+      </div>
+    </div>
+
+    <div class="vs-grid mt">
+      <!-- LEFT PANEL -->
+      <div class="vs-panel">
+        <div class="block">
+          <h2>1. Video &amp; Mode</h2>
+          <div class="row mt">
+            <button id="vs-pick-video" class="ghost sm" type="button">Pilih Video</button>
+            <span id="vs-video-name" class="hint">Belum ada video dipilih</span>
+          </div>
+          <input id="vs-project-name" class="mt" type="text" placeholder="Nama project (opsional)" style="width:100%">
+          <input id="vs-topic-hint" class="mt" type="text" placeholder="Topik / niche (opsional)" style="width:100%">
+          <div class="row mt">
+            <select id="vs-lang" class="grow" aria-label="Bahasa">
+              <option value="id" selected>Bahasa Indonesia</option>
+              <option value="en">English</option>
+            </select>
+            <select id="vs-preset" class="grow" aria-label="Gaya Narasi"></select>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="row between">
+            <h2>2. Voice Profiles</h2>
+            <button id="vs-toggle-new-prof" class="ghost xs" type="button">+ Profil Baru</button>
+          </div>
+          <select id="vs-profile-sel" class="mt" style="width:100%" aria-label="Pilih Profil Suara">
+            <option value="">Default TTS (Edge-TTS, Non-Cloning)</option>
+          </select>
+          <p id="vs-profile-cap" class="hint" style="margin:6px 0 0"></p>
+          <div class="row mt" style="flex-wrap:wrap">
+            <button id="vs-prof-sample-btn" class="ghost xs" type="button">Dengar Sample</button>
+            <button id="vs-prof-test-btn" class="ghost xs" type="button">Test Suara</button>
+            <button id="vs-prof-rename-btn" class="ghost xs" type="button">Rename</button>
+            <button id="vs-prof-del-btn" class="ghost xs" type="button">Hapus</button>
+          </div>
+          <audio id="vs-prof-audio" class="hidden mt" controls style="width:100%;height:32px"></audio>
+
+          <div id="vs-new-prof-box" class="hidden mt" style="border-top:1px solid var(--line);padding-top:10px">
+            <input id="vs-new-prof-name" type="text" placeholder="Nama profil suara (mis: Suara Aryo)" style="width:100%">
+            <div class="row mt">
+              <select id="vs-new-prof-prov" class="grow" aria-label="Provider Suara"></select>
+            </div>
+            <div class="row mt" style="flex-wrap:wrap">
+              <button id="vs-new-prof-pick" class="ghost sm" type="button">Upload WAV/MP3/M4A</button>
+              <button id="vs-new-prof-rec" class="ghost sm" type="button">Rekam Mic</button>
+            </div>
+            <span id="vs-new-prof-file" class="hint" style="display:block;margin-top:4px">Belum ada sampel suara</span>
+            <p id="vs-new-prof-quality" class="hint" style="margin:4px 0 0"></p>
+            <label class="row mt" style="gap:6px;font-size:12px;align-items:flex-start">
+              <input id="vs-new-prof-consent" type="checkbox">
+              <span>Saya mengonfirmasi sampel suara ini milik saya atau telah mendapat izin resmi pemilik suara.</span>
+            </label>
+            <button id="vs-save-prof-btn" class="pri sm mt" type="button" style="width:100%">Simpan Profil Suara</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>3. Audio &amp; Export Settings</h2>
+          <div class="row mt">
+            <select id="vs-aspect" class="grow" aria-label="Aspect Ratio">
+              <option value="16:9" selected>16:9 Landscape</option>
+              <option value="9:16">9:16 Vertical (Shorts/Reels)</option>
+            </select>
+            <select id="vs-style" class="grow" aria-label="Gaya Subtitle"></select>
+          </div>
+          <label class="switch mt">
+            <input id="vs-mute-orig" type="checkbox" checked>
+            <span class="sw"></span>Mute audio asli video
+          </label>
+          <div class="row mt">
+            <button id="vs-pick-bgm" class="ghost xs" type="button">Pilih BGM (Opsional)</button>
+            <span id="vs-bgm-name" class="hint">Tanpa BGM</span>
+            <button id="vs-clear-bgm" class="ghost xs hidden" type="button">×</button>
+          </div>
+          <label class="row mt" style="font-size:12px">
+            <span>Volume BGM</span>
+            <input id="vs-bgm-vol" class="grow" type="range" min="0.02" max="0.50" step="0.02" value="0.18">
+          </label>
+        </div>
+      </div>
+
+      <!-- CENTER PANEL -->
+      <div class="vs-panel">
+        <div class="block">
+          <div class="row between">
+            <h2>Video Preview</h2>
+            <span id="vs-proj-badge" class="vs-badge">Draft</span>
+          </div>
+          <video id="vs-video" class="mt" controls style="width:100%;max-height:360px;border-radius:10px;background:#000"></video>
+
+          <div class="mt">
+            <div class="row between">
+              <span class="lbl">Timeline &amp; Scene Markers</span>
+              <span id="vs-tl-info" class="hint"></span>
+            </div>
+            <div id="vs-timeline" class="vs-timeline mt">
+              <span class="hint">Pilih video lalu klik Analisis Video atau Full Auto.</span>
+            </div>
+          </div>
+
+          <div class="mt">
+            <span class="lbl">Preview Mixed Audio</span>
+            <audio id="vs-mix-audio" class="mt" controls style="width:100%;height:34px"></audio>
+          </div>
+
+          <div id="vs-export-box" class="hidden mt" style="border-top:1px solid var(--line);padding-top:10px">
+            <div class="row between">
+              <h3>Hasil Export Final</h3>
+              <div class="row">
+                <a id="vs-dl-srt" class="ghost sm" download="voiceover.srt">Unduh .srt</a>
+                <a id="vs-dl-mp4" class="pri sm" download="voiceover.mp4">Unduh .mp4</a>
+              </div>
+            </div>
+            <video id="vs-export-video" class="mt" controls style="width:100%;max-height:280px;border-radius:10px;background:#000"></video>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL -->
+      <div class="vs-panel">
+        <div class="block">
+          <h2>AI Video Analysis</h2>
+          <p id="vs-analysis-note" class="hint" style="margin:4px 0 0">Belum ada hasil analisis scene.</p>
+          <div id="vs-analysis-list" class="mt" style="display:flex;flex-direction:column;gap:8px;max-height:240px;overflow-y:auto"></div>
+        </div>
+
+        <div class="block">
+          <div class="row between">
+            <h2>Script Editor &amp; Segments</h2>
+            <button id="vs-regen-script-btn" class="ghost xs" type="button">Regenerate Script</button>
+          </div>
+          <div id="vs-segments-list" class="mt" style="display:flex;flex-direction:column;gap:8px;max-height:420px;overflow-y:auto">
+            <p class="hint">Belum ada segmen naskah.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM ACTION & PROGRESS BAR -->
+    <div class="block mt vs-bottom">
+      <div class="row between">
+        <div class="grow" style="margin-right:16px">
+          <div class="row between" style="font-size:12px">
+            <strong id="vs-prog-stage">Siap</strong>
+            <span id="vs-prog-pct">0%</span>
+          </div>
+          <div class="meter mt" style="height:6px"><span id="vs-prog-bar" style="width:0%"></span></div>
+          <p id="vs-prog-detail" class="hint" style="margin:4px 0 0">Pilih video dan profil suara untuk memulai.</p>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <button id="vs-analyze-btn" class="ghost sm" type="button">1. Analisis Video</button>
+          <button id="vs-script-btn" class="ghost sm" type="button">2. Buat Naskah</button>
+          <button id="vs-synth-btn" class="ghost sm" type="button">3. Generate Voice</button>
+          <button id="vs-preview-mix-btn" class="ghost sm" type="button">Preview Audio</button>
+          <button id="vs-auto-btn" class="pri sm" type="button">Full Auto</button>
+          <button id="vs-export-btn" class="pri sm" type="button">Export Video</button>
+          <button id="vs-cancel-btn" class="ghost sm hidden" type="button">Batalkan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Extract Suara dari Video -->
+  <section id="view-audio" class="view" aria-labelledby="aud-h">
+    <div>
+      <h1 id="aud-h">Extract Suara dari Video</h1>
+      <p class="sub" style="margin:4px 0 0">Ambil track audio (MP3, WAV, atau M4A) dari file video lokal atau link YouTube.</p>
+    </div>
+
+    <div class="block mt">
+      <div class="row">
+        <input id="aud-url" class="grow" type="url" placeholder="Tempel link YouTube (opsional, mis: https://www.youtube.com/watch?v=...)" autocomplete="off" aria-label="Link YouTube">
+      </div>
+      <div class="row between mt">
+        <div class="row">
+          <button id="aud-pick" class="ghost sm" type="button">Pilih File Video</button>
+          <span id="aud-file-name" class="hint">Belum ada file dipilih</span>
+        </div>
+        <select id="aud-fmt" aria-label="Format audio">
+          <option value="mp3" selected>MP3 (192 kbps)</option>
+          <option value="wav">WAV (Lossless)</option>
+          <option value="m4a">M4A (AAC)</option>
+        </select>
+      </div>
+      <div class="row between mt">
+        <label class="switch"><input id="aud-denoise" type="checkbox"><span class="sw"></span>Bersihkan noise suara (Studio Denoise)</label>
+        <button id="aud-extract-btn" class="pri" type="button">Extract Suara Sekarang</button>
+      </div>
+    </div>
+
+    <div id="aud-result" class="block hidden mt">
+      <div class="row between">
+        <div>
+          <h2>Hasil Audio</h2>
+          <p id="aud-meta" class="hint" style="margin:2px 0 0"></p>
+        </div>
+        <div class="row">
+          <button id="aud-to-text-btn" class="ghost sm" type="button">Audio to Text</button>
+          <button id="aud-show-file" class="ghost sm desktop-only" type="button">Tampilkan File</button>
+          <a id="aud-download" class="pri sm" download="audio.mp3">Unduh Audio</a>
+        </div>
+      </div>
+      <audio id="aud-preview" class="mt" controls style="width:100%"></audio>
+    </div>
+
+    <div id="aud-stt-card" class="block mt">
+      <div>
+        <h2>Audio to Text</h2>
+        <p class="sub" style="margin:2px 0 0">Ubah audio hasil extract atau file audio lokal menjadi teks yang bisa langsung disalin.</p>
+      </div>
+      <div class="row between mt">
+        <div class="row">
+          <button id="aud-stt-pick" class="ghost sm" type="button">Pilih File Audio</button>
+          <span id="aud-stt-file-name" class="hint">Belum ada audio dipilih</span>
+        </div>
+        <div class="row">
+          <select id="aud-stt-lang" aria-label="Bahasa transkrip">
+            <option value="auto" selected>Bahasa: Auto</option>
+            <option value="id">Indonesia (id)</option>
+            <option value="en">English (en)</option>
+          </select>
+          <select id="aud-stt-mode" aria-label="Mesin transkrip">
+            <option value="auto" selected>Mesin: Sesuai Pengaturan</option>
+            <option value="online">Online (Groq)</option>
+            <option value="offline">Offline (Whisper)</option>
+          </select>
+          <button id="aud-stt-btn" class="pri" type="button">Ubah ke Teks</button>
+        </div>
+      </div>
+
+      <div id="aud-stt-result" class="hidden mt">
+        <div class="row between">
+          <span id="aud-stt-meta" class="hint"></span>
+          <div class="row">
+            <button id="aud-stt-copy-ts" class="ghost sm" type="button">Salin + Timestamp</button>
+            <button id="aud-stt-copy" class="pri sm" type="button">Salin Teks</button>
+          </div>
+        </div>
+        <textarea id="aud-stt-text" class="mt" rows="8" placeholder="Hasil transkrip teks akan muncul di sini…" style="width:100%;resize:vertical"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Quote Video Generator -->
+  <section id="view-quote" class="view" aria-labelledby="qv-h">
+    <div class="qv-topbar">
+      <div>
+        <div class="qv-title-row">
+          <h1 id="qv-h">AI Quote Video Studio</h1>
+          <span class="qv-studio-badge">Studio Engine</span>
+        </div>
+        <p class="sub" style="margin:4px 0 0">Generate quote original, storyboard sinkron, voice-over, subtitle animasi, musik latar, dan batch rendering MP4 langsung dengan engine Rust + FFmpeg.</p>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <span id="qv-active-badge" class="qv-status-pill">Siap</span>
+        <button id="qv-refresh-all" class="ghost sm" type="button">Refresh</button>
+        <button id="qv-quick-create" class="pri sm" type="button">+ Buat Quote Video</button>
+      </div>
+    </div>
+
+    <div class="qv-tabs-bar" id="qv-tabs" role="tablist">
+      <button class="pri sm qv-tab on" data-qv-tab="dashboard" type="button">Dashboard</button>
+      <button class="ghost sm qv-tab" data-qv-tab="create" type="button">Create Quote Video</button>
+      <button class="ghost sm qv-tab" data-qv-tab="editor" type="button">AI Quote Editor</button>
+      <button class="ghost sm qv-tab" data-qv-tab="storyboard" type="button">Storyboard Editor</button>
+      <button class="ghost sm qv-tab" data-qv-tab="templates" type="button">Template Library</button>
+      <button class="ghost sm qv-tab" data-qv-tab="voice" type="button">Voice Settings</button>
+      <button class="ghost sm qv-tab" data-qv-tab="music" type="button">Music &amp; Assets</button>
+      <button class="ghost sm qv-tab" data-qv-tab="queue" type="button">Render Queue</button>
+      <button class="ghost sm qv-tab" data-qv-tab="library" type="button">Generated Videos</button>
+      <button class="ghost sm qv-tab" data-qv-tab="history" type="button">History</button>
+    </div>
+
+    <!-- 1. Dashboard -->
+    <div class="qv-panel mt" data-qv-panel="dashboard">
+      <div class="qv-hero-strip">
+        <div>
+          <strong style="font-size:15px">Mulai Produksi Quote Video</strong>
+          <p class="hint" style="margin:3px 0 0">Pilih template siap pakai, atur voice-over &amp; musik, lalu render single atau batch hingga 25 video.</p>
+        </div>
+        <div class="row" style="gap:8px">
+          <button class="ghost sm" type="button" onclick="document.querySelector('[data-qv-tab=templates]')?.click()">Lihat Template</button>
+          <button class="pri sm" type="button" onclick="document.querySelector('[data-qv-tab=create]')?.click()">+ Buat Baru</button>
+        </div>
+      </div>
+      <div id="qv-kpis" class="stat-grid"></div>
+      <div class="dash-split mt">
+        <div class="block">
+          <h2>Proyek Quote Terbaru</h2>
+          <div id="qv-dash-projects" class="dash-list mt"></div>
+        </div>
+        <div class="block">
+          <h2>Status Antrean Render Terbaru</h2>
+          <div id="qv-dash-jobs" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Create Quote Video (10 Input Groups + Batch + Live Preview) -->
+    <div class="qv-panel mt hidden" data-qv-panel="create">
+      <div class="qv-create-layout">
+        <div class="qv-form-stack">
+          <!-- Card 1: Konten & Format -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">1</span> Konten, Niche &amp; Format</h3>
+              <div class="row" style="gap:6px">
+                <select id="qv-template-apply" aria-label="Pakai Template" style="min-width:190px"></select>
+                <button id="qv-apply-tpl-btn" class="ghost sm" type="button">Terapkan Template</button>
+              </div>
+            </div>
+
+            <label class="lbl" for="qv-title">Judul Project (opsional)</label>
+            <input id="qv-title" style="width:100%" type="text" placeholder="Mis: Motivasi Pagi #1">
+
+            <div class="qv-form-grid-2 mt">
+              <div>
+                <label class="lbl" for="qv-niche">1. Niche</label>
+                <select id="qv-niche" style="width:100%">
+                  <option value="Motivasi">Motivasi</option>
+                  <option value="Kesuksesan">Kesuksesan</option>
+                  <option value="Kehidupan">Kehidupan</option>
+                  <option value="Percintaan">Percintaan</option>
+                  <option value="Relationship">Relationship</option>
+                  <option value="Islami">Islami</option>
+                  <option value="Bisnis">Bisnis</option>
+                  <option value="Keuangan">Keuangan</option>
+                  <option value="Self Improvement">Self Improvement</option>
+                  <option value="Pendidikan">Pendidikan</option>
+                  <option value="Gaming">Gaming</option>
+                  <option value="Custom">Custom niche</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-custom-niche">Custom Niche</label>
+                <input id="qv-custom-niche" style="width:100%" type="text" placeholder="Isi jika pilih Custom">
+              </div>
+            </div>
+
+            <div class="qv-form-grid-2 mt">
+              <div>
+                <label class="lbl" for="qv-theme">2. Tema Quote</label>
+                <select id="qv-theme" style="width:100%">
+                  <option value="Inspirational">Inspirational</option>
+                  <option value="Emotional">Emotional</option>
+                  <option value="Sad">Sad</option>
+                  <option value="Deep">Deep</option>
+                  <option value="Powerful">Powerful</option>
+                  <option value="Philosophical">Philosophical</option>
+                  <option value="Educational">Educational</option>
+                  <option value="Spiritual">Spiritual</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-custom-theme">Custom Tema</label>
+                <input id="qv-custom-theme" style="width:100%" type="text" placeholder="Isi jika pilih Custom">
+              </div>
+            </div>
+
+            <div class="qv-form-grid-3 mt">
+              <div>
+                <label class="lbl" for="qv-lang">3. Bahasa</label>
+                <select id="qv-lang" style="width:100%">
+                  <option value="Indonesia">Indonesia</option>
+                  <option value="English">English</option>
+                  <option value="Arabic">Arabic</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-dur">4. Durasi</label>
+                <select id="qv-dur" style="width:100%">
+                  <option value="15">15 detik</option>
+                  <option value="30" selected>30 detik</option>
+                  <option value="45">45 detik</option>
+                  <option value="60">60 detik</option>
+                  <option value="custom">Custom detik</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-dur-custom">Detik Custom</label>
+                <input id="qv-dur-custom" style="width:100%" type="number" min="5" max="300" value="30">
+              </div>
+            </div>
+
+            <div class="row mt">
+              <div class="grow">
+                <label class="lbl" for="qv-ratio">5. Video Ratio</label>
+                <select id="qv-ratio" style="width:100%">
+                  <option value="9:16" selected>9:16 (1080×1920 Shorts/Reels/TikTok)</option>
+                  <option value="16:9">16:9 (1920×1080 YouTube)</option>
+                  <option value="1:1">1:1 (1080×1080 Square)</option>
+                </select>
+              </div>
+              <div class="grow">
+                <label class="lbl" for="qv-topic">Topik / Arahan Konten (opsional)</label>
+                <input id="qv-topic" style="width:100%" type="text" placeholder="Mis: disiplin membangun kebiasaan kecil setiap pagi">
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Gaya Visual & Latar -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">2</span> Visual, Latar &amp; Atmosfer</h3>
+            </div>
+            <div class="qv-form-grid-2">
+              <div>
+                <label class="lbl" for="qv-visual-style">6. Visual Style</label>
+                <select id="qv-visual-style" style="width:100%">
+                  <option value="Cinematic">Cinematic</option>
+                  <option value="Nature">Nature</option>
+                  <option value="Dark aesthetic">Dark aesthetic</option>
+                  <option value="Minimalist">Minimalist</option>
+                  <option value="Luxury">Luxury</option>
+                  <option value="Anime">Anime</option>
+                  <option value="Urban">Urban</option>
+                  <option value="Abstract">Abstract</option>
+                  <option value="Custom">Custom</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-visual-src">Sumber Visual</label>
+                <select id="qv-visual-src" style="width:100%">
+                  <option value="ai_generated" selected>Auto Video Niche (Motion MP4)</option>
+                  <option value="online_stock">Online Stock (Pexels)</option>
+                  <option value="local">Local Assets</option>
+                </select>
+              </div>
+            </div>
+            <div id="qv-style-swatches" class="qv-style-swatches mt" aria-label="Pilih gaya visual"></div>
+
+            <div class="row mt">
+              <div class="grow">
+                <label class="lbl" for="qv-visual-asset">Asset Visual (opsional)</label>
+                <div class="row">
+                  <select id="qv-visual-asset" class="grow"></select>
+                  <button id="qv-gen-niche-vid-btn" class="ghost sm" type="button" title="Generate video background MP4 sesuai niche sekarang">Generate Video Niche</button>
+                  <button id="qv-auto-bg-btn" class="ghost sm" type="button" title="Buka AI Quote Background Generator dengan konteks quote ini">✨ AI Background</button>
+                </div>
+              </div>
+              <div style="width:82px">
+                <label class="lbl" for="qv-blur">Blur</label>
+                <input id="qv-blur" style="width:100%" type="number" min="0" max="20" value="2">
+              </div>
+              <div style="width:90px">
+                <label class="lbl" for="qv-dark">Darken</label>
+                <input id="qv-dark" style="width:100%" type="number" step="0.05" min="0" max="0.85" value="0.25">
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Suara, Subtitle & Musik -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">3</span> Voice-Over, Subtitle &amp; Musik</h3>
+            </div>
+            <div class="row">
+              <div class="grow">
+                <label class="lbl" for="qv-voice-preset">7. Voice</label>
+                <select id="qv-voice-preset" style="width:100%">
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Deep voice">Deep voice</option>
+                  <option value="Soft voice">Soft voice</option>
+                  <option value="Emotional">Emotional</option>
+                  <option value="Energetic">Energetic</option>
+                  <option value="No voice">No voice</option>
+                </select>
+              </div>
+              <div style="width:86px">
+                <label class="lbl" for="qv-voice-speed">Speed</label>
+                <input id="qv-voice-speed" style="width:100%" type="number" step="0.05" min="0.6" max="1.6" value="1.0">
+              </div>
+              <div style="width:78px">
+                <label class="lbl" for="qv-voice-pitch">Pitch</label>
+                <input id="qv-voice-pitch" style="width:100%" type="number" min="-12" max="12" value="0">
+              </div>
+            </div>
+
+            <div class="qv-form-grid-2 mt">
+              <div>
+                <label class="lbl" for="qv-sub-style">8. Subtitle Style</label>
+                <select id="qv-sub-style" style="width:100%">
+                  <option value="karaoke_style" selected>Karaoke style</option>
+                  <option value="word_by_word">Word by word</option>
+                  <option value="sentence_by_sentence">Sentence by sentence</option>
+                  <option value="highlight_keyword">Highlight keyword</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="qv-anim-tpl">Animasi Teks</label>
+                <select id="qv-anim-tpl" style="width:100%">
+                  <option value="cinematic_reveal">Cinematic Reveal</option>
+                  <option value="fade_in">Fade In</option>
+                  <option value="fade_out">Fade Out</option>
+                  <option value="typewriter">Typewriter</option>
+                  <option value="word_reveal">Word Reveal</option>
+                  <option value="zoom_in">Zoom In</option>
+                  <option value="slide_up">Slide Up</option>
+                  <option value="slide_left">Slide Left</option>
+                  <option value="blur_reveal">Blur Reveal</option>
+                  <option value="highlight_animation">Highlight Animation</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mt">
+              <div class="grow">
+                <label class="lbl" for="qv-font">Font Subtitle</label>
+                <select id="qv-font" style="width:100%">
+                  <option value="Poppins-ExtraBold">Poppins ExtraBold</option>
+                  <option value="Poppins-SemiBold">Poppins SemiBold</option>
+                  <option value="Anton">Anton</option>
+                  <option value="BebasNeue">Bebas Neue</option>
+                  <option value="ArchivoBlack">Archivo Black</option>
+                </select>
+              </div>
+              <div style="width:82px">
+                <label class="lbl" for="qv-font-size">Size</label>
+                <input id="qv-font-size" style="width:100%" type="number" min="28" max="96" value="58">
+              </div>
+              <div class="grow">
+                <label class="lbl" for="qv-sub-pos">Posisi Teks</label>
+                <select id="qv-sub-pos" style="width:100%">
+                  <option value="center" selected>Center</option>
+                  <option value="top_center">Top Safe</option>
+                  <option value="bottom">Bottom Safe</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mt">
+              <div class="grow">
+                <label class="lbl" for="qv-music-style">9. Music Style</label>
+                <select id="qv-music-style" style="width:100%">
+                  <option value="Emotional">Emotional</option>
+                  <option value="Cinematic">Cinematic</option>
+                  <option value="Piano">Piano</option>
+                  <option value="Ambient">Ambient</option>
+                  <option value="Inspirational">Inspirational</option>
+                  <option value="No music">No music</option>
+                </select>
+              </div>
+              <div class="grow">
+                <label class="lbl" for="qv-music-asset">Musik Lokal (opsional)</label>
+                <select id="qv-music-asset" style="width:100%"></select>
+              </div>
+              <div style="width:86px">
+                <label class="lbl" for="qv-mvol">Vol BGM</label>
+                <input id="qv-mvol" style="width:100%" type="number" step="0.02" min="0.02" max="0.8" value="0.18">
+              </div>
+            </div>
+
+            <div class="row mt" style="justify-content:space-between;align-items:center">
+              <label class="switch"><input id="qv-ducking" type="checkbox" checked><span class="sw"></span>Auto Ducking Musik</label>
+              <input id="qv-keywords" class="grow" type="text" placeholder="Highlight kata kunci (koma)">
+            </div>
+          </div>
+
+          <!-- Card 4: Batch & Eksekusi -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">4</span> Batch &amp; Eksekusi Render</h3>
+            </div>
+            <div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px">
+              <div class="row" style="gap:8px;align-items:flex-end">
+                <div>
+                  <label class="lbl" for="qv-qty">10. Quantity / Batch</label>
+                  <select id="qv-qty" style="min-width:170px">
+                    <option value="1" selected>1 video</option>
+                    <option value="5">5 videos (Batch)</option>
+                    <option value="10">10 videos (Batch)</option>
+                    <option value="custom">Custom batch</option>
+                  </select>
+                </div>
+                <div style="width:76px">
+                  <label class="lbl" for="qv-qty-custom">Jml</label>
+                  <input id="qv-qty-custom" style="width:100%" type="number" min="1" max="25" value="1">
+                </div>
+              </div>
+              <div class="row" style="gap:10px">
+                <button id="qv-create-edit-btn" class="ghost" type="button">Buat Project &amp; Generate Quote AI</button>
+                <button id="qv-batch-run-btn" class="pri" type="button">Generate &amp; Render Sekarang</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Live Preview Panel -->
+        <aside class="qv-preview-panel" aria-label="Live Preview Quote Video">
+          <div class="row between">
+            <strong style="font-size:13.5px">Live Preview Konsep</strong>
+            <span id="qv-prev-ratio-badge" class="qv-meta-chip">9:16 · 1080×1920</span>
+          </div>
+          <div class="qv-preview-stage">
+            <div id="qv-create-preview" class="qv-preview-frame pos-center">
+              <div id="qv-create-preview-bg" class="qv-preview-bg" style="background:radial-gradient(circle at 30% 25%, #1e293b, #090d16)"></div>
+              <img id="qv-create-preview-img" class="qv-preview-media hidden" alt="Preview Latar">
+              <video id="qv-create-preview-vid" class="qv-preview-media hidden" autoplay muted loop playsinline></video>
+              <div id="qv-create-preview-overlay" class="qv-preview-overlay"></div>
+              <div class="qv-preview-content">
+                <span id="qv-prev-niche-pill" class="qv-preview-tag">Motivasi</span>
+                <div id="qv-prev-quote-text" class="qv-preview-quote" style="font-size:15px">Disiplin mengalahkan motivasi saat hari terasa berat.</div>
+              </div>
+            </div>
+          </div>
+          <div id="qv-prev-pills" class="qv-preview-meta-pills">
+            <span class="qv-meta-chip" id="qv-prev-style-pill">Cinematic</span>
+            <span class="qv-meta-chip" id="qv-prev-voice-pill">Male</span>
+            <span class="qv-meta-chip" id="qv-prev-dur-pill">30d</span>
+          </div>
+          <p class="hint" style="margin:0">Pratinjau ini menyimulasikan rasio, posisi teks, atmosfer visual, dan penggelapan sebelum render FFmpeg.</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- 3. AI Quote Editor -->
+    <div class="qv-panel mt hidden" data-qv-panel="editor">
+      <div class="block">
+        <div class="row between">
+          <div>
+            <h2>AI Quote Editor</h2>
+            <p class="hint" id="qv-ed-proj-meta" style="margin:2px 0 0">Pilih atau buat project terlebih dahulu.</p>
+          </div>
+          <div class="row">
+            <select id="qv-ed-proj-select" aria-label="Pilih Project Quote" style="min-width:200px"></select>
+            <button id="qv-ed-regen" class="ghost sm" type="button">Regenerate 3 Alternatif</button>
+            <button id="qv-ed-save" class="pri sm" type="button">Simpan Perubahan Quote</button>
+            <button id="qv-ed-to-sb" class="ghost sm" type="button">Lanjut ke Storyboard →</button>
+          </div>
+        </div>
+        <div id="qv-ed-alternatives" class="dash-list mt"></div>
+        <div class="dash-split mt">
+          <div>
+            <label class="lbl" for="qv-ed-title">Suggested Title</label>
+            <input id="qv-ed-title" style="width:100%" type="text">
+            <label class="lbl mt" for="qv-ed-hook">Hook (2 detik awal)</label>
+            <input id="qv-ed-hook" style="width:100%" type="text">
+            <label class="lbl mt" for="qv-ed-quote">Quote Utama</label>
+            <textarea id="qv-ed-quote" rows="3" style="width:100%"></textarea>
+            <label class="lbl mt" for="qv-ed-closing">Closing Memorable</label>
+            <input id="qv-ed-closing" style="width:100%" type="text">
+          </div>
+          <div>
+            <label class="lbl" for="qv-ed-main">Main Message</label>
+            <textarea id="qv-ed-main" rows="3" style="width:100%"></textarea>
+            <label class="lbl mt" for="qv-ed-caption">Social Caption</label>
+            <textarea id="qv-ed-caption" rows="2" style="width:100%"></textarea>
+            <label class="lbl mt" for="qv-ed-tags">Hashtags</label>
+            <input id="qv-ed-tags" style="width:100%" type="text" placeholder="#Motivasi #QuoteVideo">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Storyboard Editor -->
+    <div class="qv-panel mt hidden" data-qv-panel="storyboard">
+      <div class="block">
+        <div class="row between">
+          <div>
+            <h2>Storyboard Editor</h2>
+            <p class="hint" id="qv-sb-meta" style="margin:2px 0 0">Atur timing, animasi, posisi teks, dan transisi per scene.</p>
+          </div>
+          <div class="row">
+            <button id="qv-sb-regen" class="ghost sm" type="button">Rebuild Storyboard AI</button>
+            <button id="qv-sb-render" class="pri sm" type="button">Render Video MP4</button>
+          </div>
+        </div>
+        <div id="qv-sb-scenes" class="queue-list mt"></div>
+      </div>
+    </div>
+
+    <!-- 5. Template Library -->
+    <div class="qv-panel mt hidden" data-qv-panel="templates">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Daftar Template (Bawaan &amp; Kustom)</h2>
+          <div id="qv-tpl-list" class="dash-list mt"></div>
+        </div>
+        <div class="block">
+          <h2>Buat Template Kustom Baru</h2>
+          <label class="lbl mt" for="qv-tpl-name">Nama Template</label>
+          <input id="qv-tpl-name" style="width:100%" type="text" placeholder="Mis: Midnight Stoic">
+          <div class="row mt">
+            <input id="qv-tpl-cat" class="grow" type="text" placeholder="Kategori (mis: Motivasi)" value="Motivasi">
+            <select id="qv-tpl-ratio">
+              <option value="9:16">9:16</option>
+              <option value="16:9">16:9</option>
+              <option value="1:1">1:1</option>
+            </select>
+          </div>
+          <div class="row mt">
+            <select id="qv-tpl-bg" class="grow">
+              <option value="Cinematic">Cinematic</option>
+              <option value="Dark aesthetic">Dark aesthetic</option>
+              <option value="Nature">Nature</option>
+              <option value="Luxury">Luxury</option>
+              <option value="Minimalist">Minimalist</option>
+              <option value="Urban">Urban</option>
+            </select>
+            <select id="qv-tpl-anim" class="grow">
+              <option value="cinematic_reveal">Cinematic Reveal</option>
+              <option value="fade_in">Fade In</option>
+              <option value="typewriter">Typewriter</option>
+              <option value="zoom_in">Zoom In</option>
+              <option value="slide_up">Slide Up</option>
+              <option value="blur_reveal">Blur Reveal</option>
+            </select>
+          </div>
+          <div class="row mt">
+            <select id="qv-tpl-font" class="grow">
+              <option value="Poppins-ExtraBold">Poppins-ExtraBold</option>
+              <option value="Anton">Anton</option>
+              <option value="BebasNeue">BebasNeue</option>
+              <option value="ArchivoBlack">ArchivoBlack</option>
+            </select>
+            <select id="qv-tpl-music" class="grow">
+              <option value="Emotional">Emotional</option>
+              <option value="Cinematic">Cinematic</option>
+              <option value="Piano">Piano</option>
+              <option value="Ambient">Ambient</option>
+              <option value="Inspirational">Inspirational</option>
+            </select>
+          </div>
+          <div class="row mt">
+            <label class="row" style="font-size:12px">Primary <input id="qv-tpl-c1" type="color" value="#ffffff"></label>
+            <label class="row" style="font-size:12px">Accent <input id="qv-tpl-c2" type="color" value="#f59e0b"></label>
+            <button id="qv-tpl-save" class="pri sm" type="button">+ Simpan Template</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Voice Settings -->
+    <div class="qv-panel mt hidden" data-qv-panel="voice">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Test &amp; Preview Voice-Over</h2>
+          <textarea id="qv-vp-test-text" rows="2" style="width:100%" class="mt">Konsistensi kecil setiap hari membawa perubahan besar dalam hidupmu.</textarea>
+          <div class="row mt">
+            <select id="qv-vp-test-preset" class="grow">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Deep voice">Deep voice</option>
+              <option value="Soft voice">Soft voice</option>
+              <option value="Emotional">Emotional</option>
+              <option value="Energetic">Energetic</option>
+            </select>
+            <button id="qv-vp-preview-btn" class="pri sm" type="button">Preview Suara</button>
+          </div>
+          <audio id="qv-vp-audio" class="hidden mt" controls style="width:100%"></audio>
+
+          <h2 class="mt">Tambah Custom Voice Profile</h2>
+          <div class="row mt">
+            <input id="qv-vp-name" class="grow" type="text" placeholder="Nama profil suara">
+            <select id="qv-vp-gender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="row mt">
+            <input id="qv-vp-sample" class="grow" type="text" placeholder="File sample suara opsional (.wav/.mp3)" readonly>
+            <button id="qv-vp-pick-sample" class="ghost sm" type="button">Pilih Audio</button>
+          </div>
+          <label class="switch mt"><input id="qv-vp-consent" type="checkbox"><span class="sw"></span>Saya memastikan memiliki izin pemilik suara untuk voice sample ini</label>
+          <div class="row mt">
+            <button id="qv-vp-create" class="pri sm" type="button">+ Simpan Profil Suara</button>
+          </div>
+        </div>
+        <div class="block">
+          <h2>Daftar Voice Profiles</h2>
+          <div id="qv-vp-list" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Music & Visual Assets Library -->
+    <div class="qv-panel mt hidden" data-qv-panel="music">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Import Musik Latar &amp; Visual Lokal</h2>
+          <div class="row mt">
+            <select id="qv-imp-mus-cat">
+              <option value="Emotional">Emotional</option>
+              <option value="Cinematic">Cinematic</option>
+              <option value="Piano">Piano</option>
+              <option value="Ambient">Ambient</option>
+              <option value="Inspirational">Inspirational</option>
+            </select>
+            <button id="qv-imp-music-btn" class="pri sm" type="button">+ Import Musik (MP3/WAV)</button>
+          </div>
+          <div class="row mt">
+            <button id="qv-imp-img-btn" class="ghost sm" type="button">+ Import Gambar Visual</button>
+            <button id="qv-imp-vid-btn" class="ghost sm" type="button">+ Import Video MP4</button>
+          </div>
+          <h2 class="mt">Online Stock API</h2>
+          <p class="hint mt">API Key Pexels dan ElevenLabs sekarang terpusat di menu <b>Pengaturan</b> agar bisa dipakai bersama oleh semua modul.</p>
+          <div class="row mt">
+            <button id="qv-open-settings-keys" class="ghost sm" type="button">Kelola API Key di Pengaturan →</button>
+          </div>
+        </div>
+        <div class="block">
+          <h2>Library Musik &amp; Visual</h2>
+          <div id="qv-assets-list" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Render Queue -->
+    <div class="qv-panel mt hidden" data-qv-panel="queue">
+      <div class="block">
+        <div class="row between">
+          <h2>Antrean Render Real-Time (Single &amp; Batch)</h2>
+          <button id="qv-queue-refresh" class="ghost sm" type="button">Segarkan Queue</button>
+        </div>
+        <div id="qv-jobs-list" class="queue-list mt"></div>
+        <pre id="qv-job-logs" class="hint hidden mt" style="white-space:pre-wrap;background:rgba(0,0,0,.3);padding:10px;border-radius:8px;max-height:220px;overflow:auto"></pre>
+      </div>
+    </div>
+
+    <!-- 9. Generated Videos Library -->
+    <div class="qv-panel mt hidden" data-qv-panel="library">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Video Preview Player</h2>
+          <video id="qv-lib-player" class="mt hidden" controls style="width:100%;max-height:420px;border-radius:12px;background:#000"></video>
+          <p id="qv-lib-empty-player" class="hint mt">Pilih video yang selesai dirender untuk diputar di sini.</p>
+        </div>
+        <div class="block">
+          <h2>Generated Videos Library</h2>
+          <div id="qv-lib-list" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 10. Generation History -->
+    <div class="qv-panel mt hidden" data-qv-panel="history">
+      <div class="block">
+        <div class="row between">
+          <h2>Riwayat Generasi Quote</h2>
+          <input id="qv-hist-search" type="text" placeholder="Cari quote / niche…" style="width:240px">
+        </div>
+        <div id="qv-hist-list" class="dash-list mt"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI Quote Background Generator -->
+  <section id="view-bg-gen" class="view" aria-labelledby="bg-h">
+    <div class="qv-topbar">
+      <div>
+        <div class="qv-title-row">
+          <h1 id="bg-h">AI Quote Background Generator</h1>
+          <span class="qv-studio-badge">Hybrid Engine</span>
+        </div>
+        <p class="sub" style="margin:4px 0 0">Buat video background sinematik bebas teks &amp; watermark dari quote, prompt, gambar, atau stock footage berlisensi.</p>
+      </div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">
+        <span id="bg-progress-pill" class="qv-status-pill">Siap</span>
+        <button id="bg-cancel-btn" class="ghost sm hidden" type="button">Batalkan</button>
+        <button id="bg-generate-btn" class="pri sm" type="button">✨ Generate Background</button>
+      </div>
+    </div>
+
+    <div class="qv-tabs-bar" id="bg-tabs" role="tablist">
+      <button class="pri sm qv-tab on" data-bg-tab="generator" type="button">Generator</button>
+      <button class="ghost sm qv-tab" data-bg-tab="stock" type="button">Stock Footage</button>
+      <button class="ghost sm qv-tab" data-bg-tab="library" type="button">My Background Library</button>
+      <button class="ghost sm qv-tab" data-bg-tab="history" type="button">Generation History</button>
+      <button class="ghost sm qv-tab" data-bg-tab="providers" type="button">Presets &amp; Providers</button>
+    </div>
+
+    <!-- Tab 1: Main Generator -->
+    <div class="bg-panel mt" data-bg-panel="generator">
+      <div class="qv-create-layout">
+        <div class="qv-form-stack">
+          <!-- Panel 1: Input -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">1</span> Input Quote, Tema &amp; Gaya</h3>
+              <select id="bg-preset-select" aria-label="Preset Gaya" style="min-width:190px"></select>
+            </div>
+            <label class="lbl" for="bg-quote-text">Teks Quote / Kalimat Motivasi</label>
+            <textarea id="bg-quote-text" rows="2" style="width:100%" placeholder="Mis: Jangan menyerah sebelum kamu mencapai impianmu."></textarea>
+
+            <div class="qv-form-grid-3 mt">
+              <div>
+                <label class="lbl" for="bg-theme">Tema</label>
+                <select id="bg-theme" style="width:100%">
+                  <option value="Auto" selected>Auto Match (AI)</option>
+                  <option value="Motivation">Motivation</option>
+                  <option value="Success">Success / Business</option>
+                  <option value="Emotional">Emotional / Sad</option>
+                  <option value="Love">Love / Romantic</option>
+                  <option value="Islamic">Islamic / Spiritual</option>
+                  <option value="Philosophy">Philosophy / Nature</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bg-mood">Mood</label>
+                <select id="bg-mood" style="width:100%">
+                  <option value="Inspirational">Inspirational</option>
+                  <option value="Dramatic">Dramatic</option>
+                  <option value="Calm">Calm &amp; Serene</option>
+                  <option value="Melancholic">Melancholic</option>
+                  <option value="Energetic">Energetic</option>
+                  <option value="Luxury">Luxury</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bg-style">Style</label>
+                <select id="bg-style" style="width:100%">
+                  <option value="Motivational">Motivational</option>
+                  <option value="Cinematic Nature">Cinematic Nature</option>
+                  <option value="Dark Cinematic">Dark Cinematic</option>
+                  <option value="Luxury Lifestyle">Luxury Lifestyle</option>
+                  <option value="Emotional">Emotional</option>
+                  <option value="Romantic">Romantic</option>
+                  <option value="Islamic">Islamic</option>
+                  <option value="Minimalist">Minimalist</option>
+                  <option value="Urban Night">Urban Night</option>
+                  <option value="Futuristic">Futuristic</option>
+                  <option value="Abstract Motion">Abstract Motion</option>
+                  <option value="Business Success">Business Success</option>
+                  <option value="Sport Motivation">Sport Motivation</option>
+                  <option value="Documentary">Documentary</option>
+                  <option value="Anime Style">Anime Style</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mt">
+              <label class="lbl" for="bg-custom-prompt">Custom Prompt (opsional — AI otomatis menjaga bebas teks &amp; watermark)</label>
+              <input id="bg-custom-prompt" style="width:100%" type="text" placeholder="Mis: someone climbing snowy mountain peak at golden sunrise">
+            </div>
+          </div>
+
+          <!-- Panel 2: Generation Mode & Motion -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">2</span> Mode Generasi, Gerakan &amp; Enhancement</h3>
+            </div>
+            <div class="qv-form-grid-2">
+              <div>
+                <label class="lbl" for="bg-mode">Generation Mode</label>
+                <select id="bg-mode" style="width:100%">
+                  <option value="hybrid" selected>Hybrid Mode (AI + Stock + Motion Fallback)</option>
+                  <option value="stock_footage">Stock Footage (Pexels / Pixabay)</option>
+                  <option value="image_to_video">AI Image-to-Video / Still Motion</option>
+                  <option value="text_to_video">AI Text-to-Video</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bg-motion">Camera Motion Effect</label>
+                <select id="bg-motion" style="width:100%">
+                  <option value="slow_zoom_in" selected>Slow Zoom In</option>
+                  <option value="slow_zoom_out">Slow Zoom Out</option>
+                  <option value="pan_left">Pan Left</option>
+                  <option value="pan_right">Pan Right</option>
+                  <option value="tilt_up">Tilt Up</option>
+                  <option value="tilt_down">Tilt Down</option>
+                  <option value="ken_burns">Ken Burns Effect</option>
+                  <option value="cinematic_push">Cinematic Push</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="row mt" id="bg-i2v-row">
+              <input id="bg-source-image" class="grow" type="text" placeholder="Opsional: pilih gambar lokal untuk Image-to-Video" readonly>
+              <button id="bg-pick-img-btn" class="ghost sm" type="button">Pilih Gambar…</button>
+            </div>
+
+            <div class="qv-form-grid-3 mt">
+              <div>
+                <label class="lbl" for="bg-dark-overlay">Dark Overlay (<span id="bg-dark-val">25%</span>)</label>
+                <input id="bg-dark-overlay" type="range" min="0" max="0.85" step="0.05" value="0.25" style="width:100%">
+              </div>
+              <div>
+                <label class="lbl" for="bg-blur">Blur (<span id="bg-blur-val">0</span>)</label>
+                <input id="bg-blur" type="range" min="0" max="15" step="1" value="0" style="width:100%">
+              </div>
+              <div>
+                <label class="lbl" for="bg-sat">Saturation (<span id="bg-sat-val">1.10</span>)</label>
+                <input id="bg-sat" type="range" min="0.5" max="1.6" step="0.05" value="1.10" style="width:100%">
+              </div>
+            </div>
+            <div class="row mt" style="gap:16px;flex-wrap:wrap">
+              <label class="switch"><input id="bg-auto-loop" type="checkbox" checked><span class="sw"></span>AI Auto Loop</label>
+              <label class="switch"><input id="bg-vignette" type="checkbox" checked><span class="sw"></span>Vignette</label>
+              <label class="switch"><input id="bg-grain" type="checkbox"><span class="sw"></span>Film Grain</label>
+              <label class="switch"><input id="bg-slowmo" type="checkbox"><span class="sw"></span>Slow Motion</label>
+            </div>
+          </div>
+
+          <!-- Panel 3: Video Settings -->
+          <div class="qv-card">
+            <div class="qv-card-head">
+              <h3><span class="qv-step-dot">3</span> Video Output Settings</h3>
+            </div>
+            <div class="qv-form-grid-3">
+              <div>
+                <label class="lbl" for="bg-ratio">Aspect Ratio</label>
+                <select id="bg-ratio" style="width:100%">
+                  <option value="9:16" selected>9:16 (Vertical Shorts)</option>
+                  <option value="16:9">16:9 (YouTube Landscape)</option>
+                  <option value="1:1">1:1 (Square)</option>
+                  <option value="4:5">4:5 (Portrait Feed)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bg-resolution">Resolution</label>
+                <select id="bg-resolution" style="width:100%">
+                  <option value="720p">720p HD</option>
+                  <option value="1080p" selected>1080p Full HD</option>
+                  <option value="2K">2K QHD</option>
+                  <option value="4K">4K UHD</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bg-fps">Frame Rate</label>
+                <select id="bg-fps" style="width:100%">
+                  <option value="24">24 FPS (Cinema)</option>
+                  <option value="30" selected>30 FPS (Standard)</option>
+                  <option value="60">60 FPS (Smooth)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row mt">
+              <div class="grow">
+                <label class="lbl" for="bg-duration">Durasi (detik)</label>
+                <select id="bg-duration" style="width:100%">
+                  <option value="5">5 detik</option>
+                  <option value="10">10 detik</option>
+                  <option value="15" selected>15 detik</option>
+                  <option value="30">30 detik</option>
+                  <option value="custom">Custom</option>
+                </select>
+              </div>
+              <div style="width:110px">
+                <label class="lbl" for="bg-duration-custom">Detik Custom</label>
+                <input id="bg-duration-custom" type="number" min="5" max="180" value="15" style="width:100%">
+              </div>
+              <div class="grow">
+                <label class="lbl" for="bg-quote-proj-target">Pasang ke Project AI Quote Video (opsional)</label>
+                <select id="bg-quote-proj-target" style="width:100%"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 4: AI Preview -->
+        <aside class="qv-preview-panel">
+          <div class="row between">
+            <strong style="font-size:13.5px">AI Preview Player</strong>
+            <span id="bg-prev-meta" class="qv-meta-chip">Belum ada hasil</span>
+          </div>
+          <div class="qv-preview-stage">
+            <video id="bg-preview-video" class="hidden" controls loop style="max-width:100%;max-height:360px;border-radius:10px;background:#000"></video>
+            <p id="bg-preview-empty" class="hint" style="text-align:center">Klik <b>✨ Generate Background</b> untuk membuat &amp; memutar preview video background.</p>
+          </div>
+          <div id="bg-prompt-preview" class="hint" style="font-size:11.5px;max-height:92px;overflow:auto"></div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <button id="bg-play-pause-btn" class="ghost sm" type="button">Play / Pause</button>
+            <button id="bg-regen-btn" class="ghost sm" type="button">↻ Regenerate</button>
+            <button id="bg-open-file-btn" class="ghost sm" type="button">Buka File</button>
+            <button id="bg-attach-btn" class="pri sm" type="button">Pasang ke Quote Video</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <!-- Tab 2: Stock Footage -->
+    <div class="bg-panel mt hidden" data-bg-panel="stock">
+      <div class="block">
+        <div class="row" style="gap:8px;flex-wrap:wrap">
+          <input id="bg-stock-q" class="grow" type="text" placeholder="Cari stock footage (mis: mountain sunrise, rain night, city)…">
+          <select id="bg-stock-prov">
+            <option value="all">Semua (Pexels &amp; Pixabay)</option>
+            <option value="pexels">Pexels</option>
+            <option value="pixabay">Pixabay</option>
+          </select>
+          <select id="bg-stock-ratio">
+            <option value="9:16" selected>9:16 Portrait</option>
+            <option value="16:9">16:9 Landscape</option>
+            <option value="1:1">1:1 Square</option>
+          </select>
+          <button id="bg-stock-search-btn" class="pri sm" type="button">Cari Footage</button>
+        </div>
+        <p class="hint mt">Catatan Lisensi: Setiap stock footage menampilkan sumber &amp; atribusi. Pastikan memeriksa hak penggunaan komersial sebelum publikasi.</p>
+        <div id="bg-stock-results" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: My Background Library -->
+    <div class="bg-panel mt hidden" data-bg-panel="library">
+      <div class="block">
+        <div class="row between">
+          <h2>My Background Library</h2>
+          <button id="bg-lib-refresh" class="ghost sm" type="button">Segarkan</button>
+        </div>
+        <div id="bg-lib-list" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Generation History -->
+    <div class="bg-panel mt hidden" data-bg-panel="history">
+      <div class="block">
+        <div class="row between">
+          <h2>Generation History</h2>
+          <button id="bg-hist-refresh" class="ghost sm" type="button">Segarkan</button>
+        </div>
+        <div id="bg-hist-list" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Tab 5: Presets & Providers -->
+    <div class="bg-panel mt hidden" data-bg-panel="providers">
+      <div class="dash-split">
+        <div class="block">
+          <h2>15 Style Presets &amp; Preset Kustom</h2>
+          <div class="row mt">
+            <input id="bg-new-pre-name" class="grow" type="text" placeholder="Nama preset baru">
+            <input id="bg-new-pre-cat" style="width:120px" type="text" placeholder="Kategori" value="Custom">
+          </div>
+          <div class="row mt">
+            <input id="bg-new-pre-prompt" class="grow" type="text" placeholder="Prompt template (Inggris, tanpa teks)">
+            <button id="bg-create-pre-btn" class="pri sm" type="button">+ Simpan Preset</button>
+          </div>
+          <div id="bg-presets-list" class="dash-list mt"></div>
+        </div>
+        <div class="block">
+          <h2>Provider &amp; Kredensial Aman (OS Keyring)</h2>
+          <p class="hint">API key disimpan di OS Credential Manager (tidak pernah plaintext di SQLite). Pexels/Pixabay/OpenAI juga sinkron dengan Pengaturan.</p>
+          <div class="row mt">
+            <select id="bg-key-prov">
+              <option value="pexels">Pexels Video API</option>
+              <option value="pixabay">Pixabay Video API</option>
+              <option value="openai">OpenAI Image API</option>
+              <option value="ai_video_compat">AI Video Compat API</option>
+            </select>
+            <input id="bg-key-val" class="grow" type="password" placeholder="Masukkan API Key baru">
+            <button id="bg-save-key-btn" class="pri sm" type="button">Simpan Key</button>
+          </div>
+          <div id="bg-providers-list" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-campaigns" class="view" aria-labelledby="camp-h">
+    <div class="row between">
+      <div>
+        <h1 id="camp-h">Campaign Manager</h1>
+        <p class="sub" style="margin:4px 0 0">Kelola campaign AI Auto Clipper: sumber video, target platform, aturan durasi, hashtag/mention wajib, jadwal, QC, dan eksekusi otomatis.</p>
+      </div>
+      <div class="row">
+        <span id="ac-ai-cost" class="badge-pill">AI Usage: 0 token (\$0.00)</span>
+      </div>
+    </div>
+
+    <div class="block mt">
+      <div class="row between">
+        <h2 id="ac-camp-form-title">Buat Campaign Baru</h2>
+        <button id="ac-camp-cancel-edit" class="ghost sm hidden" type="button">Batal Edit</button>
+      </div>
+      <div class="row mt">
+        <input id="ac-camp-name" class="grow" type="text" placeholder="Nama Campaign (mis: Podcast Motivasi Harian)">
+        <select id="ac-camp-tpl" aria-label="Template Auto Edit"></select>
+        <input id="ac-camp-limit" type="number" min="1" max="30" value="5" style="width:76px" title="Maksimal klip">
+      </div>
+      <div class="row mt">
+        <input id="ac-camp-desc" class="grow" type="text" placeholder="Deskripsi singkat campaign (opsional)">
+        <select id="ac-camp-cron" aria-label="Jadwal Campaign" style="width:190px">
+          <option value="">Manual (Tanpa Jadwal)</option>
+          <option value="@hourly">Setiap Jam (@hourly)</option>
+          <option value="@daily">Setiap Hari (@daily)</option>
+          <option value="*/30 * * * *">Setiap 30 Menit</option>
+        </select>
+      </div>
+      <div class="row mt">
+        <label class="row" style="font-size:12px;color:var(--muted)">Min (dtk): <input id="ac-camp-min" type="number" min="5" max="120" value="20" style="width:68px"></label>
+        <label class="row" style="font-size:12px;color:var(--muted)">Max (dtk): <input id="ac-camp-max" type="number" min="10" max="180" value="60" style="width:68px"></label>
+        <input id="ac-camp-tags" class="grow" type="text" placeholder="Hashtag wajib (mis: #shorts, #motivasi)">
+        <input id="ac-camp-mentions" class="grow" type="text" placeholder="Mention wajib (mis: @aryocoding)">
+      </div>
+      <div class="row between mt">
+        <div class="row" style="gap:14px;font-size:12px">
+          <span style="color:var(--muted)">Target Platform:</span>
+          <label class="row"><input id="ac-plat-yt" type="checkbox" checked> YouTube</label>
+          <label class="row"><input id="ac-plat-tt" type="checkbox"> TikTok</label>
+          <label class="row"><input id="ac-plat-ig" type="checkbox"> Instagram</label>
+          <label class="switch" style="margin-left:10px"><input id="ac-camp-qc" type="checkbox" checked><span class="sw"></span>QC Ketat</label>
+        </div>
+        <button id="ac-camp-create" class="pri sm" type="button">+ Buat Campaign</button>
+      </div>
+    </div>
+
+    <div class="block mt">
+      <h2>Daftar Campaign</h2>
+      <div id="ac-camp-list" class="dash-list mt"></div>
+    </div>
+
+    <div id="ac-camp-detail" class="block mt hidden">
+      <div class="row between">
+        <div>
+          <h2 id="ac-detail-title">Detail Campaign</h2>
+          <p id="ac-detail-meta" class="hint" style="margin:2px 0 0"></p>
+        </div>
+        <div class="row">
+          <span id="ac-camp-job-status" class="hint">Siap dijalankan</span>
+          <button id="ac-camp-run-btn" class="pri sm" type="button">Jalankan Campaign (Async)</button>
+        </div>
+      </div>
+
+      <div class="dash-split mt">
+        <div class="block" style="margin:0">
+          <h3>Sumber Video Campaign</h3>
+          <div class="row mt">
+            <select id="ac-src-type" aria-label="Tipe Sumber" style="width:115px">
+              <option value="url">Link URL</option>
+              <option value="file">File Lokal</option>
+              <option value="session">Sesi Existing</option>
+            </select>
+            <input id="ac-src-uri" class="grow" type="text" placeholder="https://youtube.com/watch?v=...">
+            <button id="ac-src-pick" class="ghost sm hidden" type="button">Pilih File</button>
+            <select id="ac-src-session" class="grow hidden" aria-label="Pilih Sesi"></select>
+          </div>
+          <div class="row between mt">
+            <label class="row" style="font-size:12px"><input id="ac-src-lic" type="checkbox" checked> Hak pakai / izin sumber terverifikasi</label>
+            <button id="ac-src-add" class="ghost sm" type="button">+ Tambah Sumber</button>
+          </div>
+          <div id="ac-src-list" class="dash-list mt"></div>
+        </div>
+
+        <div class="block" style="margin:0">
+          <h3>Hasil Klip &amp; Quality Control</h3>
+          <div id="ac-camp-clips" class="dash-list mt"></div>
+          <div id="ac-qc-box" class="hint mt"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-publishing" class="view" aria-labelledby="pub-h">
+    <div class="row between">
+      <div>
+        <h1 id="pub-h">Publishing Center</h1>
+        <p class="sub" style="margin:4px 0 0">Kelola akun resmi (YouTube, TikTok, Instagram), penjadwalan publish, retry otomatis, log, dan proteksi duplikat.</p>
+      </div>
+    </div>
+
+    <div class="dash-split mt">
+      <div class="block">
+        <h2>Hubungkan Akun Resmi</h2>
+        <div class="row mt">
+          <select id="ac-pub-plat" aria-label="Platform">
+            <option value="youtube">YouTube</option>
+            <option value="tiktok">TikTok</option>
+            <option value="instagram">Instagram</option>
+          </select>
+          <input id="ac-pub-label" class="grow" type="text" placeholder="Label Akun (mis: @aryoclips)">
+          <input id="ac-pub-ext" type="text" placeholder="IG User ID (opsional)" style="width:155px">
+        </div>
+        <div class="row mt">
+          <input id="ac-pub-token" class="grow" type="password" placeholder="OAuth Access Token (disimpan aman di Credential Manager)">
+          <button id="ac-pub-connect" class="pri sm" type="button">Hubungkan</button>
+        </div>
+        <div id="ac-pub-accounts" class="dash-list mt"></div>
+      </div>
+
+      <div class="block">
+        <h2>Publish / Jadwalkan Klip</h2>
+        <div class="row mt">
+          <select id="ac-pub-clip" class="grow" aria-label="Pilih Klip Siap Publish"></select>
+          <select id="ac-pub-acc-sel" class="grow" aria-label="Pilih Akun Tujuan"></select>
+        </div>
+        <div class="row mt">
+          <input id="ac-pub-title" class="grow" type="text" placeholder="Judul / Caption (kosongkan untuk pakai metadata klip)">
+        </div>
+        <div class="row between mt">
+          <label class="row" style="font-size:12px;color:var(--muted)">Jadwal: <input id="ac-pub-sched" type="datetime-local" style="width:185px"></label>
+          <label class="switch"><input id="ac-pub-qc" type="checkbox" checked><span class="sw"></span>Wajib Lolos QC</label>
+          <button id="ac-pub-submit" class="pri sm" type="button">Antrekan Publish</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="block mt">
+      <h2>Antrean &amp; Riwayat Publishing</h2>
+      <div id="ac-pub-jobs" class="dash-list mt"></div>
+      <pre id="ac-pub-logs" class="hint hidden mt" style="white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:8px"></pre>
+    </div>
+  </section>
+
+  <!-- Social Media Auto Publisher (Facebook Pages & TikTok Direct Post) -->
+  <section id="view-social-publisher" class="view" aria-labelledby="sp-h">
+    <div class="row between">
+      <div>
+        <h1 id="sp-h">Social Publisher</h1>
+        <p class="sub" style="margin:4px 0 0">Auto-publisher resmi untuk Facebook Page (Feed &amp; Reels) dan TikTok Direct Post dengan background scheduler independen.</p>
+      </div>
+      <div class="row">
+        <span id="sp-svc-badge" class="hint">Worker: memeriksa…</span>
+        <button id="sp-refresh-all" class="ghost sm" type="button">Refresh</button>
+      </div>
+    </div>
+
+    <div class="row mt" id="sp-tabs" role="tablist" style="flex-wrap:wrap;gap:6px">
+      <button class="pri sm sp-tab" data-sp-tab="overview" type="button">Overview</button>
+      <button class="ghost sm sp-tab" data-sp-tab="accounts" type="button">Accounts</button>
+      <button class="ghost sm sp-tab" data-sp-tab="create" type="button">Create Post</button>
+      <button class="ghost sm sp-tab" data-sp-tab="queue" type="button">Upload Queue</button>
+      <button class="ghost sm sp-tab" data-sp-tab="calendar" type="button">Calendar</button>
+      <button class="ghost sm sp-tab" data-sp-tab="history" type="button">Publishing History</button>
+      <button class="ghost sm sp-tab" data-sp-tab="settings" type="button">Publisher Settings</button>
+    </div>
+
+    <!-- Overview -->
+    <div class="sp-panel mt" data-sp-panel="overview">
+      <div id="sp-kpis" class="dash-grid"></div>
+      <div class="block mt">
+        <div class="row between">
+          <div>
+            <h2>Background Scheduler Service</h2>
+            <p class="hint" id="sp-svc-detail" style="margin:4px 0 0">Memeriksa status proses worker…</p>
+          </div>
+          <div class="row">
+            <button id="sp-svc-start" class="pri sm" type="button">Start Worker</button>
+            <button id="sp-svc-stop" class="ghost sm" type="button">Stop Worker</button>
+          </div>
+        </div>
+      </div>
+      <div class="block mt">
+        <h2>Status Kapabilitas Platform</h2>
+        <div id="sp-cap-summary" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Accounts -->
+    <div class="sp-panel mt hidden" data-sp-panel="accounts">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Hubungkan Akun via OAuth Resmi</h2>
+          <p class="hint">Token OAuth disimpan di OS Credential Manager (tidak pernah di SQLite plaintext atau frontend).</p>
+          <div class="row mt" style="gap:8px;flex-wrap:wrap">
+            <button id="sp-oauth-fb" class="pri sm" type="button">Connect Facebook Page</button>
+            <button id="sp-oauth-tt" class="pri sm" type="button">Connect TikTok Creator</button>
+          </div>
+          <div id="sp-fb-personal-note" class="hint mt" style="padding:10px;border-radius:8px;background:rgba(255,180,0,0.08);border:1px solid rgba(255,180,0,0.25)"></div>
+        </div>
+        <div class="block">
+          <h2>Akun Terhubung</h2>
+          <div id="sp-accounts-list" class="dash-list mt"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Post -->
+    <div class="sp-panel mt hidden" data-sp-panel="create">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Konten &amp; Video</h2>
+          <div class="row mt">
+            <input id="sp-video-path" class="grow" type="text" placeholder="Pilih file video (.mp4 / .mov / .webm)" readonly>
+            <button id="sp-pick-video" class="ghost sm" type="button">Pilih Video</button>
+          </div>
+          <video id="sp-video-preview" class="mt hidden" controls style="width:100%;max-height:240px;border-radius:8px;background:#000"></video>
+          <div class="mt">
+            <input id="sp-title" class="grow" style="width:100%" type="text" placeholder="Judul postingan">
+          </div>
+          <div class="mt">
+            <textarea id="sp-caption" rows="4" style="width:100%;resize:vertical" placeholder="Caption / deskripsi"></textarea>
+          </div>
+          <div class="mt">
+            <input id="sp-hashtags" style="width:100%" type="text" placeholder="Hashtags (pisahkan koma, mis: #aryoclip, #reels)">
+          </div>
+          <div class="row between mt" style="flex-wrap:wrap;gap:8px">
+            <label class="row" style="font-size:12px;color:var(--muted)">Jadwal (opsional):
+              <input id="sp-sched-at" type="datetime-local" style="width:190px">
+            </label>
+            <select id="sp-catchup">
+              <option value="publish_immediately">Catch-up: Publish segera jika terlewat</option>
+              <option value="skip_if_missed">Catch-up: Lewati jika terlewat</option>
+              <option value="reschedule_next_slot">Catch-up: Jadwalkan ulang (+15m)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Tujuan Platform &amp; Pengaturan</h2>
+          <div id="sp-target-accounts" class="dash-list mt"></div>
+
+          <div id="sp-fb-opts" class="mt" style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03)">
+            <strong>Facebook Page Format</strong>
+            <div class="row mt">
+              <select id="sp-fb-target-type">
+                <option value="facebook_page_reel">Facebook Page Reels</option>
+                <option value="facebook_page_feed">Facebook Page Feed Video</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="sp-tt-opts" class="mt" style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03)">
+            <div class="row between">
+              <strong>TikTok Direct Post</strong>
+              <button id="sp-tt-load-info" class="ghost sm" type="button">Query Creator Info</button>
+            </div>
+            <p id="sp-tt-creator-meta" class="hint mt">Pilih akun TikTok lalu klik Query Creator Info sebelum publish.</p>
+            <div class="row mt" style="flex-wrap:wrap;gap:8px">
+              <select id="sp-tt-privacy"></select>
+              <label class="switch"><input id="sp-tt-no-comment" type="checkbox"><span class="sw"></span>Disable Comment</label>
+              <label class="switch"><input id="sp-tt-no-duet" type="checkbox"><span class="sw"></span>Disable Duet</label>
+              <label class="switch"><input id="sp-tt-no-stitch" type="checkbox"><span class="sw"></span>Disable Stitch</label>
+              <label class="switch"><input id="sp-tt-aigc" type="checkbox"><span class="sw"></span>AI-Generated Content (AIGC)</label>
+            </div>
+            <label class="row mt" style="font-size:12px;gap:8px">
+              <input id="sp-tt-consent" type="checkbox">
+              <span>Saya menyetujui dan mengonfirmasi konten ini siap dipublikasikan langsung ke akun TikTok saya sesuai ketentuan TikTok.</span>
+            </label>
+          </div>
+
+          <div class="row between mt">
+            <button id="sp-submit-draft" class="ghost sm" type="button">Simpan Draft</button>
+            <button id="sp-submit-publish" class="pri sm" type="button">Publish / Jadwalkan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Queue -->
+    <div class="sp-panel mt hidden" data-sp-panel="queue">
+      <div class="block">
+        <h2>Antrean Upload &amp; Target Aktif</h2>
+        <div id="sp-queue-list" class="dash-list mt"></div>
+      </div>
+      <div class="block mt">
+        <h2>Log Publisher (Secret-Redacted)</h2>
+        <div id="sp-logs-list" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div class="sp-panel mt hidden" data-sp-panel="calendar">
+      <div class="block">
+        <h2>Jadwal Publish Mendatang</h2>
+        <p class="hint">Disimpan dalam UTC di SQLite dan ditampilkan dalam zona waktu lokal Anda.</p>
+        <div id="sp-calendar-list" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div class="sp-panel mt hidden" data-sp-panel="history">
+      <div class="block">
+        <h2>Riwayat Publishing</h2>
+        <div id="sp-history-list" class="dash-list mt"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="sp-panel mt hidden" data-sp-panel="settings">
+      <div class="dash-split">
+        <div class="block">
+          <h2>Pengaturan Scheduler &amp; Provider</h2>
+          <div class="mt">
+            <label class="hint">Meta Graph API Version</label>
+            <input id="sp-set-graph-ver" type="text" style="width:100%" placeholder="v22.0">
+          </div>
+          <div class="mt">
+            <label class="hint">Worker Concurrency (1–8)</label>
+            <input id="sp-set-concurrency" type="number" min="1" max="8" style="width:100%">
+          </div>
+          <div class="mt">
+            <label class="hint">TikTok App Audit Status</label>
+            <select id="sp-set-tt-audit" style="width:100%">
+              <option value="unaudited_private_only">Unaudited (Private SELF_ONLY only)</option>
+              <option value="ready">Approved (Public &amp; Creator Options)</option>
+              <option value="disabled_pending_approval">Disabled (Pending Approval)</option>
+            </select>
+          </div>
+          <div class="mt">
+            <label class="hint">OAuth Broker URL (Disarankan untuk produksi)</label>
+            <input id="sp-set-broker-url" type="text" style="width:100%" placeholder="https://auth.yourdomain.com/oauth/exchange">
+          </div>
+          <div class="row between mt">
+            <label class="switch"><input id="sp-set-startup" type="checkbox"><span class="sw"></span>Jalankan worker saat login OS (Opt-in)</label>
+            <button id="sp-save-settings" class="pri sm" type="button">Simpan Pengaturan</button>
+          </div>
+        </div>
+
+        <div class="block">
+          <h2>Kredensial OAuth App (Facebook &amp; TikTok)</h2>
+          <p class="hint">Pengaturan <b>Facebook App</b> dan <b>TikTok App</b> sekarang dikelola terpusat di halaman <b>Pengaturan</b> agar lebih mudah diatur bersama YouTube OAuth.</p>
+          <button id="sp-open-settings-oauth" class="ghost sm mt" type="button">Buka Pengaturan App →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-analytics" class="view" aria-labelledby="an-h">
+    <div class="row between">
+      <div>
+        <h1 id="an-h">Analytics</h1>
+        <p class="sub" style="margin:4px 0 0">Pantau views, likes, comments, shares, performa campaign, serta pemakaian token AI.</p>
+      </div>
+      <div class="row">
+        <input id="ac-an-yt-vid" type="text" placeholder="YouTube Video ID" style="width:160px">
+        <button id="ac-an-sync-yt" class="ghost sm" type="button">Sync YouTube API</button>
+      </div>
+    </div>
+    <div id="ac-an-cards" class="stat-grid mt"></div>
+
+    <div class="block mt">
+      <h2>Catat Metrik Klip / Platform</h2>
+      <div class="row mt">
+        <select id="ac-an-rec-plat" aria-label="Platform">
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+        </select>
+        <input id="ac-an-rec-vid" type="text" placeholder="Video ID" style="width:130px">
+        <input id="ac-an-rec-views" type="number" min="0" placeholder="Views" style="width:105px">
+        <input id="ac-an-rec-likes" type="number" min="0" placeholder="Likes" style="width:95px">
+        <input id="ac-an-rec-comments" type="number" min="0" placeholder="Comments" style="width:105px">
+        <input id="ac-an-rec-rev" type="number" min="0" step="0.01" placeholder="Est. $ USD" style="width:105px">
+        <button id="ac-an-rec-save" class="pri sm" type="button">Simpan Metrik</button>
+      </div>
+    </div>
+
+    <div class="dash-split mt">
+      <div class="block">
+        <h2>Performa per Platform</h2>
+        <div id="ac-an-platforms" class="dash-list mt"></div>
+      </div>
+      <div class="block">
+        <h2>Performa per Campaign</h2>
+        <div id="ac-an-campaigns" class="dash-list mt"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-earnings" class="view" aria-labelledby="earn-h">
+    <div class="row between">
+      <div>
+        <h1 id="earn-h">Earnings Tracker</h1>
+        <p class="sub" style="margin:4px 0 0">Lacak pendapatan AdSense/Shorts/TikTok/Affiliate, biaya pemakaian AI, dan ROI per campaign.</p>
+      </div>
+    </div>
+    <div id="ac-earn-cards" class="stat-grid mt"></div>
+
+    <div class="block mt">
+      <h2>Catat Pendapatan Baru</h2>
+      <div class="row mt">
+        <select id="ac-earn-plat" aria-label="Platform">
+          <option value="youtube">YouTube</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+          <option value="other">Lainnya</option>
+        </select>
+        <select id="ac-earn-type" aria-label="Sumber Pendapatan">
+          <option value="ad_revenue">Ad Revenue / RPM</option>
+          <option value="affiliate">Affiliate</option>
+          <option value="sponsorship">Sponsorship</option>
+          <option value="bonus">Creator Bonus</option>
+        </select>
+        <select id="ac-earn-camp" class="grow" aria-label="Campaign Terkait"></select>
+        <input id="ac-earn-amt" type="number" min="0" step="0.01" placeholder="Jumlah ($ USD)" style="width:130px">
+      </div>
+      <div class="row mt">
+        <input id="ac-earn-note" class="grow" type="text" placeholder="Catatan (mis: Payout Shorts minggu ke-1)">
+        <button id="ac-earn-add" class="pri sm" type="button">+ Simpan Pendapatan</button>
+      </div>
+    </div>
+
+    <div class="dash-split mt">
+      <div class="block">
+        <h2>ROI per Campaign</h2>
+        <div id="ac-earn-campaigns" class="dash-list mt"></div>
+      </div>
+      <div class="block">
+        <h2>Riwayat Pendapatan</h2>
+        <div id="ac-earn-list" class="dash-list mt"></div>
+      </div>
+    </div>
+  </section>
+
   <!-- Antrian Pemrosesan -->
   <section id="view-queue" class="view" aria-labelledby="queue-h">
     <div class="row between">
       <div>
-        <h1 id="queue-h">Antrian Pemrosesan</h1>
-        <p class="sub" style="margin:4px 0 0">Pantau progres transkripsi, deteksi AI, dan render ekspor secara real-time.</p>
+        <h1 id="queue-h">Queue Center</h1>
+        <p class="sub" style="margin:4px 0 0">Pantau progres akuisisi, transkripsi, AI Auto Clipper, dan render ekspor secara real-time.</p>
       </div>
       <button id="queue-refresh" class="ghost sm" type="button">Muat ulang</button>
+    </div>
+
+    <div class="block mt">
+      <h2>Antrian AI Auto Clipper &amp; Campaign</h2>
+      <div id="queue-autoclipper" class="queue-list mt"></div>
     </div>
 
     <div class="dash-split mt">
@@ -381,6 +2037,7 @@
         <p class="hint" id="s-meta"></p>
       </div>
       <div class="row">
+        <button class="pri sm" id="s-autoclipper" type="button">AI Auto Clipper (9:16 + QC)</button>
         <button class="ghost desktop-only" id="s-folder">Buka folder hasil</button>
         <button class="ghost" id="s-render">Render ulang semua</button>
       </div>
@@ -716,6 +2373,38 @@
       <p class="hint desktop-only">Disimpan aman di Keychain / Credential Manager sistem. Kamu bebas pakai <b>Gemini</b>, <b>OpenRouter</b>, atau <b>Groq</b> sebagai AI utama. Key Groq hanya diperlukan untuk transkrip online (tanpa key Groq, pilih Mode Transkrip <b>Offline</b> di bawah).</p>
       <p class="hint hidden" id="web-keys-note">Key yang dimasukkan di sini berlaku sampai container dimulai ulang. Key Groq juga dipakai untuk transkrip online.</p>
       <div id="keys"></div>
+      <h3 class="mt">API Key Media &amp; Suara (Lintas Modul)</h3>
+      <p class="hint">Sekali disimpan di sini, API key otomatis dipakai bersama oleh <b>AI Quote Video</b>, <b>Voice Studio</b>, dan modul media lainnya.</p>
+      <div id="media-keys">
+        <div class="keyrow">
+          <span>ElevenLabs TTS <a href="#" class="hint" id="el-key-link">ambil key</a></span>
+          <input id="set-el-key" type="password" placeholder="tempel ElevenLabs API key" autocomplete="off">
+          <button class="ghost sm" id="set-el-save" type="button">Simpan</button>
+          <span class="st hint" id="set-el-stat">kosong</span>
+        </div>
+        <div class="keyrow">
+          <span>Pexels Stock Video <a href="#" class="hint" id="px-key-link">ambil key</a></span>
+          <input id="set-px-key" type="password" placeholder="tempel Pexels API key" autocomplete="off">
+          <button class="ghost sm" id="set-px-save" type="button">Simpan</button>
+          <span class="st hint" id="set-px-stat">kosong</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>AI Auto Clipper &amp; Scheduler</h2>
+      <div class="row mt">
+        <label class="row" style="font-size:12px;color:var(--muted)">Engine Transkrip Auto Clipper:
+          <select id="ac-set-whisper">
+            <option value="offline">Faster-Whisper (Lokal)</option>
+            <option value="groq">Groq Whisper Turbo</option>
+            <option value="openai">OpenAI Whisper API (whisper-1)</option>
+          </select>
+        </label>
+        <label class="switch"><input id="ac-set-autoedit" type="checkbox" checked><span class="sw"></span>Auto-Edit 9:16 saat Run</label>
+        <label class="switch"><input id="ac-set-sched" type="checkbox" checked><span class="sw"></span>Scheduler Campaign Aktif</label>
+        <button id="ac-set-save" class="pri sm" type="button">Simpan Preferensi</button>
+      </div>
     </div>
     <div class="panel">
       <h2>Transkrip</h2>
@@ -910,10 +2599,31 @@
       </div>
       <div class="row mt">
         <button class="ghost sm" id="yt-oauth-save" type="button">Simpan OAuth</button>
-        <button class="pri sm hidden" id="yt-oauth-connect" type="button">Hubungkan YouTube</button>
-        <button class="ghost sm hidden" id="yt-oauth-disconnect" type="button">Putuskan Akun</button>
+        <button class="pri sm hidden" id="yt-oauth-connect" type="button">+ Tambah Akun YouTube</button>
+        <button class="ghost sm hidden" id="yt-oauth-disconnect" type="button">Putuskan Semua</button>
       </div>
+      <div id="yt-accounts-list" class="dash-list mt"></div>
       <p class="hint mt">Gunakan kredensial <b>OAuth Client ID (Desktop App)</b> dari Google Cloud Console dengan YouTube Data API v3 aktif.</p>
+    </div>
+    <div class="panel" id="panel-social-oauth">
+      <h2>Facebook App &amp; TikTok App (OAuth Kredensial)</h2>
+      <p class="hint">Disimpan aman di OS Credential Manager untuk Social Publisher. Secret bersifat write-only dan tidak pernah dikembalikan ke UI.</p>
+      <div class="mt">
+        <strong>Facebook App</strong>
+        <div class="row mt">
+          <input id="sp-fb-client-id" class="grow" type="text" placeholder="Facebook App ID" autocomplete="off">
+          <input id="sp-fb-client-secret" class="grow" type="password" placeholder="Facebook App Secret (kosongkan jika tidak diubah)" autocomplete="off">
+        </div>
+        <button id="sp-save-fb-creds" class="ghost sm mt" type="button">Simpan Kredensial Facebook</button>
+      </div>
+      <div class="mt" style="border-top:1px solid var(--line);padding-top:12px">
+        <strong>TikTok App</strong>
+        <div class="row mt">
+          <input id="sp-tt-client-id" class="grow" type="text" placeholder="TikTok Client Key" autocomplete="off">
+          <input id="sp-tt-client-secret" class="grow" type="password" placeholder="TikTok Client Secret (kosongkan jika tidak diubah)" autocomplete="off">
+        </div>
+        <button id="sp-save-tt-creds" class="ghost sm mt" type="button">Simpan Kredensial TikTok</button>
+      </div>
     </div>
     <div class="panel" id="panel-about">
       <h2>Tentang AryoClip</h2>
@@ -922,6 +2632,526 @@
       <div class="row wrap mt">
         <button class="ghost sm" id="about-repo" type="button">GitHub AryoClip ↗</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Professional AI Thumbnail Generator & SaaS Studio Editor -->
+  <section id="view-thumbnail" class="view ts-studio-view" aria-labelledby="ts-top-title">
+    <!-- TOP BAR -->
+    <header class="ts-topbar">
+      <div class="ts-top-left">
+        <span class="ts-studio-badge">PRO STUDIO</span>
+        <input id="ts-project-name" class="ts-proj-input" type="text" value="Untitled Thumbnail Project" maxlength="90" aria-label="Nama proyek thumbnail" title="Klik untuk ubah nama proyek">
+        <select id="ts-clip-select" class="ts-clip-picker" aria-label="Pilih video hasil clipping"></select>
+      </div>
+
+      <div id="ts-progress-pill" class="ts-progress-pill hidden" role="status">
+        <span class="ts-spinner"></span>
+        <span id="ts-prog-text">Memproses AI… 0%</span>
+        <button id="ts-cancel-gen" class="ghost sm ts-cancel-btn" type="button">Batal</button>
+      </div>
+
+      <div class="ts-top-actions">
+        <button id="ts-undo" class="ghost sm" type="button" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+        <button id="ts-redo" class="ghost sm" type="button" title="Redo (Ctrl+Y)" disabled>↷ Redo</button>
+        <button id="ts-reset" class="ghost sm" type="button" title="Reset ke desain awal variasi">Reset</button>
+        <button id="ts-save" class="ghost sm" type="button" title="Simpan perubahan ke database & klip">Simpan</button>
+        <button id="ts-generate" class="pri sm" type="button">✨ Generate AI</button>
+        <button id="ts-open-export" class="pri sm ts-export-cta" type="button">Export ▾</button>
+      </div>
+    </header>
+
+    <!-- 3-COLUMN STUDIO WORKSPACE -->
+    <div class="ts-workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="ts-left-panel" aria-label="Panel sumber & layer thumbnail">
+        <div class="ts-side-tabs" role="tablist">
+          <button class="ts-stab on" data-ts-left="video" type="button">Video</button>
+          <button class="ts-stab" data-ts-left="ai" type="button">AI Design</button>
+          <button class="ts-stab" data-ts-left="templates" type="button">Templates</button>
+          <button class="ts-stab" data-ts-left="layers" type="button">Layers</button>
+          <button class="ts-stab" data-ts-left="assets" type="button">Assets</button>
+        </div>
+
+        <!-- 1. Video Information & Frame Candidates -->
+        <div class="ts-side-body" data-ts-left-pane="video">
+          <div class="ts-card">
+            <div class="row between">
+              <h3>Informasi Video Klip</h3>
+              <button id="ts-refresh-clips" class="ghost sm" type="button" title="Muat ulang daftar klip">↻</button>
+            </div>
+            <div id="ts-video-meta" class="ts-meta-box">
+              <p class="hint">Pilih klip hasil clipping di bilah atas untuk membaca metadata, transkrip, dan kandidat frame terbaik.</p>
+            </div>
+          </div>
+
+          <div class="ts-card mt">
+            <div class="row between">
+              <h3>Kandidat Frame Terbaik</h3>
+              <span id="ts-frame-count" class="hint">0 frame</span>
+            </div>
+            <div class="row mt" style="gap:6px">
+              <input id="ts-custom-ts" type="number" min="0" step="0.5" value="1.0" style="width:82px" placeholder="Detik" aria-label="Detik frame kustom">
+              <button id="ts-extract-ts-btn" class="ghost sm grow" type="button">+ Ambil Frame Detik Ini</button>
+            </div>
+            <div id="ts-frames-grid" class="ts-frames-grid mt"></div>
+          </div>
+
+          <div class="ts-card mt">
+            <h3>Riwayat Proyek Thumbnail</h3>
+            <div id="ts-projects-list" class="ts-mini-list mt"></div>
+          </div>
+        </div>
+
+        <!-- 2. AI Design, Niche Presets & 3 Variations -->
+        <div class="ts-side-body hidden" data-ts-left-pane="ai">
+          <div class="ts-card">
+            <label class="lbl" for="ts-niche-select">Niche Preset (12 Gaya Kreator)</label>
+            <select id="ts-niche-select" style="width:100%"></select>
+            <div id="ts-niche-info" class="ts-niche-info mt"></div>
+
+            <label class="lbl mt" for="ts-headline-hint">Arahan Konsep / Headline (Opsional)</label>
+            <input id="ts-headline-hint" type="text" maxlength="90" placeholder="Misal: Fokus strategi rahasia pro player…" style="width:100%">
+
+            <label class="switch mt">
+              <input id="ts-use-ai-img" type="checkbox">
+              <span class="sw"></span>Gunakan AI Image Editing Provider (jika didukung)
+            </label>
+            <p id="ts-provider-note" class="hint" style="margin-top:6px;font-size:11.5px"></p>
+
+            <div class="row mt" style="gap:6px">
+              <button id="ts-gen-all-btn" class="pri sm grow" type="button">✨ Generate 3 Variasi</button>
+            </div>
+          </div>
+
+          <div class="ts-card mt">
+            <div class="row between">
+              <h3>3 Variasi Konsep AI</h3>
+              <button id="ts-regen-var-btn" class="ghost sm" type="button" title="Regenerate khusus variasi yang sedang aktif">↻ Variasi Aktif</button>
+            </div>
+            <div id="ts-variations-list" class="ts-var-list mt">
+              <p class="hint">Klik <b>Generate AI</b> untuk membuat 3 variasi komposisi berbeda (Cinematic, Bold Viral, Minimalist Premium).</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Templates -->
+        <div class="ts-side-body hidden" data-ts-left-pane="templates">
+          <div class="ts-card">
+            <h3>Simpan sebagai Template</h3>
+            <div class="row mt" style="gap:6px">
+              <input id="ts-new-tpl-name" class="grow" type="text" maxlength="50" placeholder="Nama template baru…">
+              <button id="ts-save-tpl-btn" class="pri sm" type="button">Simpan</button>
+            </div>
+          </div>
+          <div class="ts-card mt">
+            <h3>Koleksi Template Niche</h3>
+            <div id="ts-templates-list" class="ts-mini-list mt"></div>
+          </div>
+        </div>
+
+        <!-- 4. Layers -->
+        <div class="ts-side-body hidden" data-ts-left-pane="layers">
+          <div class="ts-card">
+            <div class="row between">
+              <h3>Layer Desain</h3>
+              <button id="ts-add-text-btn" class="pri sm" type="button">+ Teks</button>
+            </div>
+            <p class="hint" style="margin:4px 0 8px">Klik layer untuk mengedit, atau seret langsung di kanvas utama.</p>
+            <div id="ts-layers-list" class="ts-layers-list"></div>
+          </div>
+        </div>
+
+        <!-- 5. Assets, Shapes & Decorative Elements -->
+        <div class="ts-side-body hidden" data-ts-left-pane="assets">
+          <div class="ts-card">
+            <h3>Upload Gambar &amp; Subjek</h3>
+            <div class="ts-btn-stack mt">
+              <button id="ts-upload-bg" class="ghost sm" type="button">🖼 Ganti Background Kustom</button>
+              <button id="ts-upload-subject" class="ghost sm" type="button">👤 Ganti / Tambah Gambar Subjek</button>
+              <button id="ts-upload-overlay" class="ghost sm" type="button">✨ Upload Stiker / Logo Overlay</button>
+            </div>
+          </div>
+
+          <div class="ts-card mt">
+            <h3>Tambah Shape &amp; Elemen Dekoratif</h3>
+            <div class="ts-shape-grid mt">
+              <button class="ghost sm ts-add-shape" data-shape="accent_bar" type="button">▬ Accent Bar</button>
+              <button class="ghost sm ts-add-shape" data-shape="pill" type="button">💊 Pill Badge</button>
+              <button class="ghost sm ts-add-shape" data-shape="rect" type="button">▭ Panel Box</button>
+              <button class="ghost sm ts-add-shape" data-shape="circle" type="button">● Circle</button>
+              <button class="ghost sm ts-add-shape" data-shape="arrow" type="button">➔ Viral Arrow</button>
+              <button class="ghost sm ts-add-shape" data-shape="glow_orb" type="button">✦ Glow Orb</button>
+              <button class="ghost sm ts-add-shape" data-shape="corner_frame" type="button">⌜⌟ Viewfinder</button>
+              <button class="ghost sm ts-add-shape" data-shape="diagonal_slash" type="button">╱ Speed Slash</button>
+            </div>
+          </div>
+
+          <div id="ts-img-layer-inspector" class="ts-card mt hidden">
+            <h3>Crop &amp; Ukuran Gambar Terpilih</h3>
+            <label class="lbl mt">Lebar (<span id="ts-il-w-val">40%</span>)</label>
+            <input id="ts-il-w" type="range" min="0.08" max="1.20" step="0.02" value="0.40" style="width:100%">
+            <label class="lbl mt">Tinggi (<span id="ts-il-h-val">88%</span>)</label>
+            <input id="ts-il-h" type="range" min="0.08" max="1.20" step="0.02" value="0.88" style="width:100%">
+            <label class="lbl mt">Crop X (<span id="ts-il-cx-val">0%</span>)</label>
+            <input id="ts-il-cx" type="range" min="0" max="0.60" step="0.02" value="0" style="width:100%">
+            <label class="lbl mt">Crop Y (<span id="ts-il-cy-val">0%</span>)</label>
+            <input id="ts-il-cy" type="range" min="0" max="0.60" step="0.02" value="0" style="width:100%">
+            <label class="lbl mt">Crop Lebar (<span id="ts-il-cw-val">100%</span>)</label>
+            <input id="ts-il-cw" type="range" min="0.20" max="1" step="0.02" value="1" style="width:100%">
+            <label class="lbl mt">Rim Glow Subjek (<span id="ts-il-glow-val">35%</span>)</label>
+            <input id="ts-il-glow" type="range" min="0" max="1" step="0.05" value="0.35" style="width:100%">
+          </div>
+
+          <div class="ts-card mt">
+            <h3>Aset Proyek Tersimpan</h3>
+            <div id="ts-assets-gallery" class="ts-frames-grid mt"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CANVAS AREA -->
+      <section class="ts-center-stage" aria-label="Kanvas editor & preview thumbnail">
+        <div class="ts-canvas-toolbar">
+          <div class="ts-preview-modes" role="tablist" aria-label="Mode preview">
+            <button class="ts-pmode on" data-pmode="canvas" type="button">Editor Resolusi Penuh</button>
+            <button class="ts-pmode" data-pmode="yt-desktop" type="button">YouTube Desktop</button>
+            <button class="ts-pmode" data-pmode="yt-mobile" type="button">YouTube Mobile</button>
+            <button class="ts-pmode" data-pmode="small-feed" type="button">Small Feed (168×94)</button>
+          </div>
+
+          <div class="ts-canvas-guides">
+            <label class="ts-guide-chk" title="Tampilkan garis bantu Rule of Thirds"><input id="ts-show-thirds" type="checkbox" checked> Grid 3×3</label>
+            <label class="ts-guide-chk" title="Tampilkan zona aman timestamp durasi YouTube"><input id="ts-show-safe" type="checkbox" checked> Safe Area</label>
+            <div class="ts-zoom-bar">
+              <button id="ts-zoom-out" class="ghost sm" type="button" aria-label="Perkecil">−</button>
+              <select id="ts-zoom-select" aria-label="Level zoom">
+                <option value="fit" selected>Fit</option>
+                <option value="0.5">50%</option>
+                <option value="0.75">75%</option>
+                <option value="1">100%</option>
+                <option value="1.25">125%</option>
+                <option value="1.5">150%</option>
+              </select>
+              <button id="ts-zoom-in" class="ghost sm" type="button" aria-label="Perbesar">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="ts-viewport" class="ts-viewport">
+          <!-- 1. Interactive Full-Resolution Canvas Stage -->
+          <div id="ts-stage-wrap" class="ts-stage-wrap">
+            <div id="ts-stage" class="ts-stage">
+              <img id="ts-render-img" class="ts-render-img" alt="Thumbnail Studio Render" draggable="false">
+              <div id="ts-thirds-overlay" class="ts-thirds-overlay">
+                <span class="v1"></span><span class="v2"></span><span class="h1"></span><span class="h2"></span>
+              </div>
+              <div id="ts-safe-overlay" class="ts-safe-overlay">
+                <span class="ts-yt-dur-badge">12:34</span>
+              </div>
+              <div id="ts-hit-layer" class="ts-hit-layer"></div>
+            </div>
+          </div>
+
+          <!-- 2. YouTube Desktop Feed Mockup -->
+          <div id="ts-mock-desktop" class="ts-mockup-pane hidden">
+            <div class="ts-yt-desk-grid">
+              <article class="ts-yt-desk-card active-card">
+                <div class="ts-yt-thumb-box">
+                  <img id="ts-mock-desk-img" alt="Preview YouTube Desktop">
+                  <span class="ts-yt-dur-badge">10:24</span>
+                </div>
+                <div class="ts-yt-meta-row">
+                  <div class="ts-yt-avatar">AC</div>
+                  <div>
+                    <div id="ts-mock-desk-title" class="ts-yt-vtitle">Judul Video Kreator Profesional</div>
+                    <div class="ts-yt-ch">AryoClip Creator · 142 rb x ditonton · 2 jam yang lalu</div>
+                  </div>
+                </div>
+              </article>
+              <article class="ts-yt-desk-card ghost-card">
+                <div class="ts-yt-thumb-box placeholder-thumb"><span class="ts-yt-dur-badge">18:05</span></div>
+                <div class="ts-yt-meta-row">
+                  <div class="ts-yt-avatar muted">YT</div>
+                  <div>
+                    <div class="ts-yt-vtitle">Video Kompetitor di Beranda YouTube</div>
+                    <div class="ts-yt-ch">Channel Lain · 89 rb x ditonton · 5 jam yang lalu</div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- 3. YouTube Mobile Feed Mockup -->
+          <div id="ts-mock-mobile" class="ts-mockup-pane hidden">
+            <div class="ts-phone-frame">
+              <div class="ts-phone-notch">YouTube Mobile Feed</div>
+              <div class="ts-yt-thumb-box">
+                <img id="ts-mock-mob-img" alt="Preview YouTube Mobile">
+                <span class="ts-yt-dur-badge">10:24</span>
+              </div>
+              <div class="ts-yt-meta-row" style="padding:12px">
+                <div class="ts-yt-avatar">AC</div>
+                <div>
+                  <div id="ts-mock-mob-title" class="ts-yt-vtitle">Judul Video Kreator Profesional</div>
+                  <div class="ts-yt-ch">AryoClip Creator · 142 rb x ditonton · 2 jam lalu</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Small Feed (168x94) Readability Inspector -->
+          <div id="ts-mock-small" class="ts-mockup-pane hidden">
+            <div class="ts-small-check-card">
+              <h3>Uji Keterbacaan Ukuran Kecil (168 × 94 px)</h3>
+              <p class="hint">Simulasi tampilan rekomendasi samping &amp; layar ponsel kecil.</p>
+              <div class="ts-small-row mt">
+                <div class="ts-small-thumb-frame">
+                  <img id="ts-mock-small-img" alt="Preview 168x94">
+                  <span class="ts-yt-dur-badge sm">10:24</span>
+                </div>
+                <div class="ts-small-meta">
+                  <b id="ts-mock-small-title">Judul Video Kreator</b>
+                  <span class="hint">AryoClip Studio · 142 rb ditonton</span>
+                  <div id="ts-small-readability-badge" class="ts-read-pill mt">Memeriksa keterbacaan…</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="ts-canvas-foot">
+          <span id="ts-status-label" class="hint">Siap. Pilih klip lalu klik ✨ Generate AI.</span>
+          <span id="ts-canvas-dim-label" class="hint">1280 × 720 px (16:9 HD)</span>
+        </footer>
+      </section>
+
+      <!-- RIGHT INSPECTOR PANEL -->
+      <aside class="ts-right-panel" aria-label="Pengaturan desain & kualitas">
+        <div class="ts-side-tabs" role="tablist">
+          <button class="ts-rtab on" data-ts-right="qc" type="button">AI &amp; QC</button>
+          <button class="ts-rtab" data-ts-right="typo" type="button">Tipografi</button>
+          <button class="ts-rtab" data-ts-right="color" type="button">Warna</button>
+          <button class="ts-rtab" data-ts-right="comp" type="button">Komposisi</button>
+          <button class="ts-rtab" data-ts-right="fx" type="button">Efek</button>
+        </div>
+
+        <!-- R1: AI Suggestions & 9-Point Quality Control -->
+        <div class="ts-side-body" data-ts-right-pane="qc">
+          <div class="ts-card">
+            <div class="row between" style="align-items:center">
+              <div>
+                <h3>Design Quality Score</h3>
+                <span id="ts-qc-grade" class="hint">Belum dinilai</span>
+              </div>
+              <div id="ts-qc-score-badge" class="ts-score-circle">—</div>
+            </div>
+            <div id="ts-qc-warnings" class="ts-warn-box hidden mt"></div>
+            <div id="ts-qc-checks" class="ts-qc-list mt"></div>
+            <p id="ts-qc-disclaimer" class="hint mt" style="font-size:11px">Indikator kualitas desain objektif (keterbacaan, kontras, safe-area), bukan jaminan CTR.</p>
+          </div>
+
+          <div class="ts-card mt">
+            <div class="row between">
+              <h3>AI Headline Suggestions</h3>
+              <button id="ts-regen-headlines" class="ghost sm" type="button">↻ Ide Baru</button>
+            </div>
+            <p class="hint" style="margin:4px 0 8px">Klik salah satu untuk menerapkan ke headline utama (3–5 kata):</p>
+            <div id="ts-headlines-chips" class="ts-chips-col"></div>
+          </div>
+        </div>
+
+        <!-- R2: Typography Settings -->
+        <div class="ts-side-body hidden" data-ts-right-pane="typo">
+          <div class="ts-card">
+            <label class="lbl" for="ts-typo-text">Teks Headline / Layer Aktif</label>
+            <textarea id="ts-typo-text" rows="2" maxlength="80" style="width:100%" placeholder="MAKSIMAL 3-5 KATA!"></textarea>
+
+            <div class="row mt" style="gap:8px">
+              <div class="grow">
+                <label class="lbl" for="ts-typo-font">Font Profesional</label>
+                <select id="ts-typo-font" style="width:100%"></select>
+              </div>
+              <div style="width:92px">
+                <label class="lbl" for="ts-typo-align">Rata</label>
+                <select id="ts-typo-align" style="width:100%">
+                  <option value="left">Kiri</option>
+                  <option value="center">Tengah</option>
+                  <option value="right">Kanan</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="lbl mt">Ukuran Font (<span id="ts-typo-size-val">96</span> px)</label>
+            <input id="ts-typo-size" type="range" min="22" max="165" step="1" value="96" style="width:100%">
+
+            <label class="lbl mt">Lebar Maksimal Bungkus (<span id="ts-typo-mw-val">50%</span>)</label>
+            <input id="ts-typo-mw" type="range" min="0.22" max="0.88" step="0.02" value="0.50" style="width:100%">
+
+            <div class="row mt" style="gap:8px">
+              <div class="grow">
+                <label class="lbl" for="ts-typo-color">Warna Teks</label>
+                <input id="ts-typo-color" type="color" value="#ffffff" style="width:100%;height:34px">
+              </div>
+              <div class="grow">
+                <label class="lbl" for="ts-typo-hi-color">Warna Highlight</label>
+                <input id="ts-typo-hi-color" type="color" value="#ffd60a" style="width:100%;height:34px">
+              </div>
+              <div class="grow">
+                <label class="lbl" for="ts-typo-stroke-color">Outline</label>
+                <input id="ts-typo-stroke-color" type="color" value="#07090e" style="width:100%;height:34px">
+              </div>
+            </div>
+
+            <label class="lbl mt">Tebal Stroke / Outline (<span id="ts-typo-stroke-val">8</span> px)</label>
+            <input id="ts-typo-stroke" type="range" min="0" max="18" step="0.5" value="8" style="width:100%">
+
+            <label class="lbl mt">Drop Shadow (<span id="ts-typo-shadow-val">82%</span>)</label>
+            <input id="ts-typo-shadow" type="range" min="0" max="1" step="0.05" value="0.82" style="width:100%">
+
+            <label class="lbl mt">Rotasi Kemiringan (<span id="ts-typo-rot-val">0°</span>)</label>
+            <input id="ts-typo-rot" type="range" min="-15" max="15" step="0.5" value="0" style="width:100%">
+
+            <label class="switch mt"><input id="ts-typo-autofit" type="checkbox" checked><span class="sw"></span>Auto-Fit (Cegah teks terpotong)</label>
+            <label class="switch mt"><input id="ts-typo-hilast" type="checkbox" checked><span class="sw"></span>Penekanan Warna Baris Akhir</label>
+            <label class="switch mt"><input id="ts-typo-grad" type="checkbox" checked><span class="sw"></span>Efek Gradien Teks Studio</label>
+            <label class="switch mt"><input id="ts-typo-box" type="checkbox"><span class="sw"></span>Background Pill Box Teks</label>
+
+            <div id="ts-typo-box-opts" class="row mt hidden" style="gap:8px">
+              <div class="grow">
+                <label class="lbl" for="ts-typo-box-col">Warna Box</label>
+                <input id="ts-typo-box-col" type="color" value="#dc2626" style="width:100%;height:32px">
+              </div>
+              <div class="grow">
+                <label class="lbl">Opasitas Box</label>
+                <input id="ts-typo-box-op" type="range" min="0.2" max="1" step="0.05" value="0.92" style="width:100%">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- R3: Color & Background Settings -->
+        <div class="ts-side-body hidden" data-ts-right-pane="color">
+          <div class="ts-card">
+            <label class="lbl" for="ts-bg-mode">Mode Latar Belakang</label>
+            <select id="ts-bg-mode" style="width:100%">
+              <option value="video_frame">Frame Video Asli (Enhanced)</option>
+              <option value="custom_image">Gambar Upload Kustom</option>
+              <option value="solid_gradient">Studio Dark Gradient</option>
+            </select>
+
+            <h3 class="mt">Palet Identitas Visual</h3>
+            <div class="ts-color-grid mt">
+              <div>
+                <label class="lbl">Primary Text</label>
+                <input id="ts-pal-primary" type="color" value="#ffffff" style="width:100%;height:34px">
+              </div>
+              <div>
+                <label class="lbl">Accent Highlight</label>
+                <input id="ts-pal-accent" type="color" value="#ffd60a" style="width:100%;height:34px">
+              </div>
+              <div>
+                <label class="lbl">Secondary Glow</label>
+                <input id="ts-pal-sec" type="color" value="#14b8a6" style="width:100%;height:34px">
+              </div>
+              <div>
+                <label class="lbl">Shadow / Scrim Tint</label>
+                <input id="ts-pal-bg" type="color" value="#0b1320" style="width:100%;height:34px">
+              </div>
+            </div>
+
+            <div id="ts-shape-color-box" class="mt hidden">
+              <h3>Warna Shape Terpilih</h3>
+              <div class="row mt" style="gap:8px">
+                <div class="grow">
+                  <label class="lbl">Warna Utama</label>
+                  <input id="ts-shp-c1" type="color" value="#ffd60a" style="width:100%;height:32px">
+                </div>
+                <div class="grow">
+                  <label class="lbl">Warna Kedua</label>
+                  <input id="ts-shp-c2" type="color" value="#f59e0b" style="width:100%;height:32px">
+                </div>
+              </div>
+              <label class="lbl mt">Opasitas Shape</label>
+              <input id="ts-shp-op" type="range" min="0.05" max="1" step="0.05" value="0.9" style="width:100%">
+            </div>
+          </div>
+        </div>
+
+        <!-- R4: Composition Settings -->
+        <div class="ts-side-body hidden" data-ts-right-pane="comp">
+          <div class="ts-card">
+            <label class="switch"><input id="ts-comp-thirds" type="checkbox" checked><span class="sw"></span>Aktifkan Rule of Thirds</label>
+
+            <label class="lbl mt" for="ts-comp-side">Penempatan Subjek Utama</label>
+            <select id="ts-comp-side" style="width:100%">
+              <option value="right_third">Sepertiga Kanan (Teks di Kiri)</option>
+              <option value="left_third">Sepertiga Kiri (Teks di Kanan)</option>
+              <option value="center_focus">Fokus Tengah</option>
+            </select>
+
+            <label class="lbl mt">Zoom / Skala Subjek (<span id="ts-comp-scale-val">1.10×</span>)</label>
+            <input id="ts-comp-scale" type="range" min="1.0" max="1.85" step="0.02" value="1.10" style="width:100%">
+
+            <label class="lbl mt">Geser Horizontal Pan X (<span id="ts-comp-panx-val">0</span>)</label>
+            <input id="ts-comp-panx" type="range" min="-0.35" max="0.35" step="0.02" value="0" style="width:100%">
+
+            <label class="lbl mt">Geser Vertikal Pan Y (<span id="ts-comp-pany-val">0</span>)</label>
+            <input id="ts-comp-pany" type="range" min="-0.35" max="0.35" step="0.02" value="0" style="width:100%">
+
+            <label class="lbl mt" for="ts-comp-scrim-dir">Arah Negative Space Scrim</label>
+            <select id="ts-comp-scrim-dir" style="width:100%">
+              <option value="left">Gelapkan Ruang Kiri</option>
+              <option value="right">Gelapkan Ruang Kanan</option>
+              <option value="bottom">Gelapkan Bagian Bawah</option>
+              <option value="radial">Radial Tepian</option>
+            </select>
+
+            <label class="lbl mt">Kekuatan Negative Space (<span id="ts-comp-scrim-val">80%</span>)</label>
+            <input id="ts-comp-scrim" type="range" min="0" max="0.95" step="0.03" value="0.80" style="width:100%">
+
+            <label class="lbl mt">Background Blur / Depth of Field (<span id="ts-comp-dof-val">6</span>)</label>
+            <input id="ts-comp-dof" type="range" min="0" max="18" step="0.5" value="6" style="width:100%">
+
+            <label class="lbl mt">Bingkai Border Aksen (<span id="ts-comp-border-val">0</span> px)</label>
+            <input id="ts-comp-border" type="range" min="0" max="16" step="2" value="0" style="width:100%">
+          </div>
+        </div>
+
+        <!-- R5: Studio Image Enhancement & Effects -->
+        <div class="ts-side-body hidden" data-ts-right-pane="fx">
+          <div class="ts-card">
+            <label class="switch"><input id="ts-fx-autocorrect" type="checkbox" checked><span class="sw"></span>Auto Color &amp; Levels Correction</label>
+
+            <label class="lbl mt">Image Sharpening (<span id="ts-fx-sharp-val">0.65</span>)</label>
+            <input id="ts-fx-sharp" type="range" min="0" max="1.6" step="0.05" value="0.65" style="width:100%">
+
+            <label class="lbl mt">Contrast Enhancement (<span id="ts-fx-con-val">1.16</span>)</label>
+            <input id="ts-fx-con" type="range" min="0.8" max="1.6" step="0.02" value="1.16" style="width:100%">
+
+            <label class="lbl mt">Saturation (<span id="ts-fx-sat-val">1.20</span>)</label>
+            <input id="ts-fx-sat" type="range" min="0.4" max="1.8" step="0.02" value="1.20" style="width:100%">
+
+            <label class="lbl mt">Brightness (<span id="ts-fx-bri-val">0.02</span>)</label>
+            <input id="ts-fx-bri" type="range" min="-0.25" max="0.25" step="0.01" value="0.02" style="width:100%">
+
+            <label class="lbl mt">Color Warmth (<span id="ts-fx-warm-val">0.05</span>)</label>
+            <input id="ts-fx-warm" type="range" min="-0.5" max="0.5" step="0.05" value="0.05" style="width:100%">
+
+            <label class="lbl mt">Cinematic Key Lighting (<span id="ts-fx-light-val">45%</span>)</label>
+            <input id="ts-fx-light" type="range" min="0" max="1" step="0.05" value="0.45" style="width:100%">
+
+            <label class="lbl mt">Subject Isolation Pop (<span id="ts-fx-iso-val">50%</span>)</label>
+            <input id="ts-fx-iso" type="range" min="0" max="1" step="0.05" value="0.50" style="width:100%">
+
+            <label class="lbl mt">Split-Tone Color Grading (<span id="ts-fx-grade-val">35%</span>)</label>
+            <input id="ts-fx-grade" type="range" min="0" max="1" step="0.05" value="0.35" style="width:100%">
+
+            <label class="lbl mt">Optical Vignette (<span id="ts-fx-vig-val">35%</span>)</label>
+            <input id="ts-fx-vig" type="range" min="0" max="0.9" step="0.05" value="0.35" style="width:100%">
+          </div>
+        </div>
+      </aside>
     </div>
   </section>
 </main>
@@ -976,6 +3206,10 @@
       <button id="yt-up-close" class="ghost sm" type="button">Tutup</button>
     </div>
     <div class="mt">
+      <label class="lbl" for="yt-up-account">Channel Tujuan</label>
+      <select id="yt-up-account" style="width:100%"></select>
+    </div>
+    <div class="mt">
       <label class="lbl" for="yt-up-title">Judul Video (maks 100 karakter)</label>
       <input id="yt-up-title" type="text" maxlength="100" style="width:100%">
     </div>
@@ -1003,12 +3237,120 @@
     </div>
     <div class="row between mt" style="align-items:center">
       <label class="switch"><input id="yt-up-with-thumb" type="checkbox" checked><span class="sw"></span>Pasang thumbnail saat upload</label>
-      <button id="yt-up-gen-thumb" class="ghost sm" type="button">Generate Thumbnail</button>
+      <div class="row" style="gap:6px">
+        <button id="yt-up-open-studio" class="ghost sm" type="button">✨ AI Studio</button>
+        <button id="yt-up-gen-thumb" class="ghost sm" type="button">Generate Cepat</button>
+      </div>
     </div>
     <img id="yt-up-thumb-img" class="hidden mt" alt="Preview Thumbnail" style="width:100%;max-height:180px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">
     <p id="yt-up-result" class="hint ok hidden mt" style="cursor:pointer"></p>
     <div class="row mt" style="justify-content:flex-end">
       <button id="yt-up-submit" class="pri" type="button">Upload ke YouTube</button>
+    </div>
+  </div>
+</div>
+
+<div id="yt-wm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="yt-wm-h">
+  <div class="modal-card" style="max-width:480px">
+    <div class="row between">
+      <h2 id="yt-wm-h">Watermark Channel YouTube</h2>
+      <button id="yt-wm-close" class="ghost sm" type="button">Tutup</button>
+    </div>
+    <p id="yt-wm-channel-label" class="hint" style="margin-top:4px"></p>
+
+    <div class="mt">
+      <label class="lbl" for="yt-wm-mode">Mode Watermark Channel</label>
+      <select id="yt-wm-mode" style="width:100%">
+        <option value="inherit">Ikut Pengaturan Global</option>
+        <option value="off">Tanpa Watermark</option>
+        <option value="text">Teks Khusus Channel</option>
+        <option value="image">Gambar / Logo Khusus Channel</option>
+      </select>
+    </div>
+
+    <div id="yt-wm-text-wrap" class="mt hidden">
+      <label class="lbl" for="yt-wm-text">Teks Watermark</label>
+      <input id="yt-wm-text" type="text" placeholder="@NamaChannel" maxlength="80">
+    </div>
+
+    <div id="yt-wm-img-wrap" class="mt hidden">
+      <div class="row" style="gap:10px;align-items:center">
+        <button id="yt-wm-pick" class="ghost sm" type="button">Pilih Logo / Gambar…</button>
+        <img id="yt-wm-preview" class="hidden" alt="Logo Watermark Channel" style="height:40px;max-width:140px;object-fit:contain;border-radius:6px;border:1px solid var(--line);background:#0b1014;padding:2px">
+      </div>
+    </div>
+
+    <div id="yt-wm-style-wrap" class="mt hidden">
+      <div class="row" style="gap:10px">
+        <div class="grow">
+          <label class="lbl" for="yt-wm-pos">Posisi</label>
+          <select id="yt-wm-pos" style="width:100%">
+            <option value="tr">Kanan Atas</option>
+            <option value="tl">Kiri Atas</option>
+            <option value="br">Kanan Bawah</option>
+            <option value="bl">Kiri Bawah</option>
+          </select>
+        </div>
+        <div class="grow">
+          <label class="lbl">Opasitas (<span id="yt-wm-op-val">85%</span>)</label>
+          <input id="yt-wm-op" type="range" min="10" max="100" step="5" value="85" style="width:100%">
+        </div>
+      </div>
+      <div class="mt">
+        <label class="lbl">Ukuran (<span id="yt-wm-size-val">18% lebar video</span>)</label>
+        <input id="yt-wm-size" type="range" min="6" max="45" step="1" value="18" style="width:100%">
+      </div>
+    </div>
+
+    <div class="row mt" style="justify-content:flex-end;gap:8px">
+      <button id="yt-wm-save" class="pri" type="button">Simpan Watermark Channel</button>
+    </div>
+  </div>
+</div>
+
+<div id="ts-export-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ts-exp-h">
+  <div class="modal-card" style="max-width:480px">
+    <div class="row between">
+      <h2 id="ts-exp-h">Export Thumbnail Profesional</h2>
+      <button id="ts-exp-close" class="ghost sm" type="button">Tutup</button>
+    </div>
+    <p class="hint" style="margin-top:4px">Video sumber tidak akan diubah. Kualitas dicek otomatis sebelum disimpan.</p>
+
+    <div class="mt">
+      <label class="lbl" for="ts-exp-preset">Preset Resolusi Platform</label>
+      <select id="ts-exp-preset" style="width:100%">
+        <option value="1280x720" selected>YouTube Standard HD — 1280 × 720 (16:9 Default)</option>
+        <option value="1920x1080">YouTube Full HD — 1920 × 1080 (16:9)</option>
+        <option value="2560x1440">Ultra Crisp 2K — 2560 × 1440 (16:9)</option>
+        <option value="1080x1920">Shorts / Reels / TikTok Cover — 1080 × 1920 (9:16)</option>
+        <option value="1080x1080">Instagram / Feed Square — 1080 × 1080 (1:1)</option>
+      </select>
+    </div>
+
+    <div class="row mt" style="gap:10px">
+      <div class="grow">
+        <label class="lbl" for="ts-exp-format">Format Gambar</label>
+        <select id="ts-exp-format" style="width:100%">
+          <option value="jpg" selected>JPG (Ukuran Optimal YouTube &lt; 2MB)</option>
+          <option value="png">PNG (Lossless Maksimal)</option>
+        </select>
+      </div>
+      <div style="width:140px">
+        <label class="lbl">Kualitas (<span id="ts-exp-q-val">95%</span>)</label>
+        <input id="ts-exp-quality" type="range" min="75" max="100" step="1" value="95" style="width:100%">
+      </div>
+    </div>
+
+    <label class="switch mt">
+      <input id="ts-exp-attach" type="checkbox" checked>
+      <span class="sw"></span>Pasang otomatis sebagai thumbnail klip AryoClip
+    </label>
+
+    <div id="ts-exp-result" class="ts-exp-result hidden mt"></div>
+
+    <div class="row mt" style="justify-content:flex-end;gap:8px">
+      <button id="ts-exp-saveas" class="ghost" type="button">Simpan Sebagai…</button>
+      <button id="ts-exp-quick" class="pri" type="button">Export Sekarang</button>
     </div>
   </div>
 </div>
