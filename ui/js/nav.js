@@ -1,4 +1,5 @@
 import { $, S, api, hooks, overallPct } from './core.js';
+import { closeDrawer, syncBgStatus, updateTopbar } from './ui-shell.js';
 
 export function show(view) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === `view-${view}`));
@@ -26,6 +27,8 @@ export function show(view) {
   if (view === 'history') hooks.loadHistory?.();
   if (view === 'settings') { hooks.loadSettings?.(); hooks.loadYoutubeStatus?.(); hooks.loadAcSettings?.(); hooks.loadSocialOAuthSettings?.(); }
   if (view === 'create') hooks.refreshRunNote?.();
+  updateTopbar(view);
+  closeDrawer();
   document.querySelector('main').scrollTop = 0;
 }
 
@@ -37,6 +40,7 @@ export async function pollActive() {
   const a = res.session || null;
   const box = $('active-job');
   box.classList.toggle('hidden', !a);
+  syncBgStatus(a, res.queued_count || 0);
   S.ACTIVE_ID = a ? a.id : null;
   if (a) {
     const pct = a.id === S.current && S.RUN.stage

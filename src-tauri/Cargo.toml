@@ -1,6 +1,6 @@
 [package]
 name = "aryoclip"
-version = "1.6.0"
+version = "1.6.2"
 description = "AryoClip — AI-Powered Video Clipping Studio by Aryo Coding"
 authors = ["Aryo Coding"]
 license = "MIT"

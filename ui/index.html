@@ -2,9 +2,11 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:*; img-src 'self' data: blob: http://127.0.0.1:* https://i.ytimg.com https://*.ytimg.com https://*.ggpht.com; media-src http://127.0.0.1:* blob: data:; font-src 'self' http://127.0.0.1:*; style-src 'self' 'unsafe-inline'; script-src 'self'">
 <title>AryoClip — AI-Powered Video Clipping Studio</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="design-system.css">
 </head>
 <body>
 <div class="ambient-bg" aria-hidden="true">
@@ -14,64 +16,79 @@
   <span class="grain"></span>
 </div>
 
+<div id="side-backdrop" class="side-backdrop" aria-hidden="true"></div>
+
 <nav class="side" aria-label="Menu utama">
-  <div class="brand">
-    <img src="assets/logo-mark.svg" alt="" width="34" height="34">
-    <div>
-      <span>AryoClip</span>
-      <small style="display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.1">Aryo Coding Studio</small>
+  <div class="side-head">
+    <div class="brand">
+      <img src="assets/logo-mark.svg" alt="" width="34" height="34">
+      <div class="brand-text">
+        <span>AryoClip</span>
+        <small style="display:block;font-size:10.5px;color:var(--muted);font-weight:400;line-height:1.1">AI Video Studio</small>
+      </div>
     </div>
+    <button id="side-collapse-btn" class="side-collapse-btn" type="button" title="Perkecil / Perbesar Sidebar" aria-label="Perkecil atau perbesar sidebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
   </div>
+
+  <div class="side-group-lbl">Workspace</div>
   <button class="nav on" data-view="dashboard" aria-current="page">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard
-  </button>
-  <button class="nav" data-view="create">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>AI Clip Studio
-  </button>
-  <button class="nav" data-view="thumbnail">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15l-5-5L5 20"/></svg>AI Thumbnail
-  </button>
-  <button class="nav hidden" data-view="campaigns" aria-hidden="true">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h10v4H4zM4 17h13v2H4z"/></svg>Campaign Manager
-  </button>
-  <button class="nav hidden" data-view="publishing">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>Publishing Center
-  </button>
-  <button class="nav hidden" data-view="social-publisher">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Social Publisher
-  </button>
-  <button class="nav hidden" data-view="analytics">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics
-  </button>
-  <button class="nav hidden" data-view="earnings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg>Earnings Tracker
-  </button>
-  <button class="nav" data-view="discovery">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Viral Radar
-  </button>
-  <button class="nav" data-view="narrate">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg>Narasi Hening
-  </button>
-  <button class="nav" data-view="voice-studio">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M8 21h8M12 19v2"/><circle cx="19" cy="5" r="2"/></svg>Voice Studio
-  </button>
-  <button class="nav" data-view="quote">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10M7 12h7M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg>AI Quote Video
-  </button>
-  <button class="nav" data-view="bg-gen">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg>AI Background
-  </button>
-  <button class="nav" data-view="audio">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Extract Audio
-  </button>
-  <button class="nav" data-view="queue">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg>Antrian <span id="queue-badge" class="nav-badge hidden">0</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg><span class="nav-lbl">Dashboard</span>
   </button>
   <button class="nav" data-view="history">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg>History
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/></svg><span class="nav-lbl">Proyek &amp; History</span>
+  </button>
+
+  <div class="side-group-lbl">AI Content Studio</div>
+  <button class="nav" data-view="create">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="nav-lbl">AI Clip Studio</span>
+  </button>
+  <button class="nav" data-view="quote">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10M7 12h7M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg><span class="nav-lbl">AI Quote Video</span>
+  </button>
+  <button class="nav" data-view="bg-gen">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg><span class="nav-lbl">AI Background</span>
+  </button>
+  <button class="nav" data-view="voice-studio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M8 21h8M12 19v2"/><circle cx="19" cy="5" r="2"/></svg><span class="nav-lbl">Voice Studio</span>
+  </button>
+  <button class="nav" data-view="narrate">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg><span class="nav-lbl">Narasi Hening</span>
+  </button>
+  <button class="nav" data-view="thumbnail">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15l-5-5L5 20"/></svg><span class="nav-lbl">AI Thumbnail</span>
+  </button>
+
+  <div class="side-group-lbl">Riset &amp; Alat</div>
+  <button class="nav" data-view="discovery">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><span class="nav-lbl">Viral Radar</span>
+  </button>
+  <button class="nav" data-view="audio">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span class="nav-lbl">Extract Audio</span>
+  </button>
+  <button class="nav hidden" data-view="campaigns" aria-hidden="true">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM4 11h10v4H4zM4 17h13v2H4z"/></svg><span class="nav-lbl">Campaign Manager</span>
+  </button>
+  <button class="nav hidden" data-view="publishing">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span class="nav-lbl">Publishing Center</span>
+  </button>
+  <button class="nav hidden" data-view="social-publisher">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="nav-lbl">Social Publisher</span>
+  </button>
+  <button class="nav hidden" data-view="analytics">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span class="nav-lbl">Analytics</span>
+  </button>
+  <button class="nav hidden" data-view="earnings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1.1 1.1-2 2.5-2s2.5.9 2.5 2-1.1 1.8-2.5 2-2.5.9-2.5 2 1.1 2 2.5 2 2.5-.9 2.5-2"/></svg><span class="nav-lbl">Earnings Tracker</span>
+  </button>
+
+  <div class="side-group-lbl">Sistem</div>
+  <button class="nav" data-view="queue">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/></svg><span class="nav-lbl">Antrian</span><span id="queue-badge" class="nav-badge hidden">0</span>
   </button>
   <button class="nav" data-view="settings">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Pengaturan
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="nav-lbl">Pengaturan</span>
   </button>
   <button class="active-job hidden" id="active-job" type="button">
     <span class="aj-top"><span class="aj-label">Sedang diproses</span><b id="aj-pct">0%</b></span>
@@ -91,15 +108,88 @@
   </div>
 </nav>
 
+<div class="app-workspace">
+<header id="app-topbar" class="topbar" aria-label="Navigasi atas">
+  <div class="topbar-left">
+    <button id="topbar-menu-btn" class="topbar-menu-btn" type="button" aria-label="Buka menu navigasi">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="topbar-heading">
+      <div id="topbar-breadcrumb" class="topbar-breadcrumb">AryoClip / Workspace</div>
+      <div id="topbar-title" class="topbar-title">Studio Dashboard</div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="topbar-search-wrap">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="topbar-search" class="topbar-search" type="search" placeholder="Cari fitur… (Ctrl+K)" aria-label="Cari fitur atau menu">
+      <div id="topbar-search-results" class="topbar-search-results hidden"></div>
+    </div>
+
+    <button id="topbar-ai-status" class="status-pill topbar-ai-pill" type="button" title="Status AI Provider">
+      <span class="status-dot"></span>
+      <span id="topbar-ai-text" class="pill-text">AI Status</span>
+    </button>
+
+    <button id="topbar-bg-status" class="status-pill topbar-bg-pill" type="button" title="Status Background Processing">
+      <span class="status-dot"></span>
+      <span id="topbar-bg-text" class="pill-text">Idle</span>
+    </button>
+
+    <div class="dropdown-wrap topbar-notif-wrap">
+      <button id="topbar-notif-btn" class="icon-btn" type="button" title="Notifikasi & Aktivitas" aria-label="Notifikasi">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="topbar-notif-dot" class="dot-badge hidden"></span>
+      </button>
+      <div id="topbar-notif-menu" class="dropdown-menu hidden" role="menu">
+        <div class="dropdown-header">Aktivitas &amp; Notifikasi</div>
+        <div id="topbar-notif-list">
+          <div class="hint" style="padding:8px 10px;font-size:12px">Tidak ada proses berjalan saat ini.</div>
+        </div>
+      </div>
+    </div>
+
+    <button id="topbar-settings-btn" class="icon-btn" type="button" title="Pengaturan Studio" aria-label="Pengaturan">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    </button>
+
+    <div class="dropdown-wrap">
+      <button id="topbar-profile-btn" class="topbar-profile-btn" type="button" title="Profil & Studio" aria-label="Profil">
+        <span class="topbar-avatar">AC</span>
+        <span class="profile-name">Aryo Studio</span>
+      </button>
+      <div id="topbar-profile-menu" class="dropdown-menu hidden" role="menu">
+        <div class="dropdown-header">AryoClip Studio · <span id="prof-mode">Desktop</span></div>
+        <button id="prof-settings" class="dropdown-item" type="button"><span>Pengaturan AI &amp; Sistem</span><small>⚙</small></button>
+        <button id="prof-support" class="dropdown-item" type="button"><span>Dukung Aryo Coding</span><small>♥</small></button>
+      </div>
+    </div>
+
+    <div class="dropdown-wrap topbar-more-wrap">
+      <button id="topbar-more-btn" class="icon-btn" type="button" title="Menu lainnya" aria-label="Menu lainnya">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+      <div id="topbar-more-menu" class="dropdown-menu hidden" role="menu">
+        <div class="dropdown-header">Status &amp; Aksi Cepat</div>
+        <button id="more-ai-btn" class="dropdown-item" type="button"><span id="more-ai-text">AI Status</span><small>Cek</small></button>
+        <button id="more-bg-btn" class="dropdown-item" type="button"><span id="more-bg-text">Antrian: Idle</span><small>Buka</small></button>
+        <button id="more-settings-btn" class="dropdown-item" type="button"><span>Pengaturan</span><small>⚙</small></button>
+      </div>
+    </div>
+  </div>
+</header>
+
 <main>
   <!-- Dashboard Studio -->
   <section id="view-dashboard" class="view on" aria-labelledby="dash-h">
-    <div class="row between">
-      <div>
-        <h1 id="dash-h">Studio Dashboard</h1>
-        <p class="sub" style="margin:4px 0 0">Ringkasan proyek, klip AI, dan status antrian AryoClip.</p>
+    <div class="dash-hero">
+      <div class="dash-hero-copy">
+        <span class="dash-eyebrow">AI Video Content Studio</span>
+        <h1 id="dash-h">Selamat datang di AryoClip Studio</h1>
+        <p class="sub" style="margin:0">Kelola proyek klip viral, voiceover AI, quote video, dan thumbnail dalam satu workspace modern.</p>
       </div>
-      <div class="row">
+      <div class="dash-hero-actions">
         <button id="dash-queue-btn" class="ghost sm" type="button">Lihat Antrian</button>
         <button id="dash-settings-btn" class="ghost sm" type="button">Pengaturan AI</button>
         <button id="dash-new-btn" class="pri" type="button">+ Buat Klip Baru</button>
@@ -107,6 +197,47 @@
     </div>
 
     <div id="dash-kpis" class="dash-grid mt"></div>
+
+    <div class="block mt">
+      <div class="row between" style="margin-bottom:12px">
+        <h2 style="margin:0">Aksi Cepat AI Studio</h2>
+        <span class="hint" style="margin:0">Pilih modul untuk mulai berkarya</span>
+      </div>
+      <div class="dash-quick-grid">
+        <button class="quick-tile" type="button" data-jump-view="create">
+          <span class="quick-tile-ico"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">AI Clip Studio</div><div class="quick-tile-sub">Potong video panjang jadi klip viral</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="quote">
+          <span class="quick-tile-ico teal"><svg viewBox="0 0 24 24"><path d="M7 7h10M7 12h7M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">AI Quote Video</div><div class="quick-tile-sub">Buat video quote + storyboard otomatis</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="voice-studio">
+          <span class="quick-tile-ico"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v7a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">Voice Studio</div><div class="quick-tile-sub">Naskah AI &amp; voiceover multi-scene</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="thumbnail">
+          <span class="quick-tile-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 15l-5-5L5 20"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">AI Thumbnail</div><div class="quick-tile-sub">Desain thumbnail CTR tinggi</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="discovery">
+          <span class="quick-tile-ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">Viral Radar</div><div class="quick-tile-sub">Riset video trending &amp; watchlist</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="bg-gen">
+          <span class="quick-tile-ico teal"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M10 9l5 3-5 3V9z"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">AI Background</div><div class="quick-tile-sub">Generate loop visual &amp; stok video</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="narrate">
+          <span class="quick-tile-ico"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M12 19v3"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">Narasi Hening</div><div class="quick-tile-sub">Tambah narasi &amp; subtitle otomatis</div></span>
+        </button>
+        <button class="quick-tile" type="button" data-jump-view="audio">
+          <span class="quick-tile-ico teal"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span>
+          <span class="min0"><div class="quick-tile-title">Extract Audio</div><div class="quick-tile-sub">Ekstrak &amp; bersihkan audio studio</div></span>
+        </button>
+      </div>
+    </div>
 
     <div class="dash-split mt">
       <div class="block">
@@ -2076,9 +2207,18 @@
     <div class="row between head">
       <h1 id="ed-head">Edit klip</h1>
       <div class="row">
+        <button class="ghost sm" id="ed-toggle-panel" type="button">Sembunyikan Panel</button>
         <button class="ghost" id="ed-save">Simpan</button>
         <button class="primary" id="ed-render">Simpan &amp; render</button>
       </div>
+    </div>
+    <div id="ed-panel-tabs" class="ed-panel-tabs" role="tablist" aria-label="Panel editor">
+      <button type="button" class="on" data-panel="all">Semua</button>
+      <button type="button" data-panel="0">Tampilan</button>
+      <button type="button" data-panel="1">Durasi</button>
+      <button type="button" data-panel="2">Hook &amp; Sosmed</button>
+      <button type="button" data-panel="3">Gaya Caption</button>
+      <button type="button" data-panel="4">Teks &amp; Subtitle</button>
     </div>
     <details class="card" id="ed-exports">
       <summary>Ekspor beberapa format</summary>
@@ -2335,9 +2475,36 @@
     </div>
   </section>
 
-  <!-- S11: History -->
+  <!-- S11: History & Project Management -->
   <section id="view-history" class="view">
-    <h1>History</h1>
+    <div class="row between">
+      <div>
+        <h1>Proyek &amp; History</h1>
+        <p class="sub" style="margin:4px 0 0">Kelola semua sesi clipping, cari proyek, dan lanjutkan editing.</p>
+      </div>
+      <button class="pri sm" type="button" data-jump-view="create">+ Proyek Baru</button>
+    </div>
+    <div class="proj-toolbar mt">
+      <div class="proj-toolbar-controls">
+        <input id="hist-search" class="grow" type="search" placeholder="Cari nama proyek atau URL…" aria-label="Cari proyek">
+        <select id="hist-filter" aria-label="Filter status">
+          <option value="all">Semua Status</option>
+          <option value="done">Selesai</option>
+          <option value="running">Sedang Proses</option>
+          <option value="error">Gagal / Batal</option>
+        </select>
+        <select id="hist-sort" aria-label="Urutkan proyek">
+          <option value="newest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+          <option value="clips">Klip Terbanyak</option>
+          <option value="name">Nama (A–Z)</option>
+        </select>
+      </div>
+      <div class="proj-view-toggle" role="group" aria-label="Mode tampilan proyek">
+        <button id="hist-view-list" class="on" type="button">List</button>
+        <button id="hist-view-grid" type="button">Grid</button>
+      </div>
+    </div>
     <div id="history-list" class="list"></div>
   </section>
 
@@ -3356,6 +3523,7 @@
 </div>
 
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+</div><!-- /.app-workspace -->
 <script src="js/tauri-bridge.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>

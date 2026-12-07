@@ -1,5 +1,6 @@
 import { $, CREATOR, K, S, api, hooks, isWeb, toast } from './core.js';
 import { pollActive } from './nav.js';
+import { initUiShell, refreshAiStatus } from './ui-shell.js';
 import './dashboard.js';
 import './discovery.js';
 import './narrate.js';
@@ -127,6 +128,7 @@ async function init() {
       loadStyles();
       updateMoreSummary();
       pollActive();
+      refreshAiStatus();
       checkWelcome();
       if (!isWeb) setTimeout(() => checkAppUpdate(true), 2500);
       return;
@@ -135,4 +137,5 @@ async function init() {
   toast('Mesin app tidak merespons. Buka Pengaturan > Tes mesin.', true);
 }
 
+initUiShell();
 init();

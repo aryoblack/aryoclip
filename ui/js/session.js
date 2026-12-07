@@ -203,18 +203,41 @@ function statusChip(s) {
   return el('span', { class: 'chip run' }, STAGE_LABEL[s.stage] || 'Proses');
 }
 
-export async function loadHistory() {
+let _histSessions = [];
+let _histBound = false;
+
+function renderHistoryItems() {
   const box = $('history-list');
+  if (!box) return;
   box.innerHTML = '';
-  let r;
-  try { r = await api('/sessions'); } catch (e) { return toast(e.message, true); }
-  if (!r.sessions.length) {
-    box.append(el('div', { class: 'empty' }, el('p', {}, 'Belum ada sesi. Mulai dari Buat klip.')));
+  const q = ($('hist-search')?.value || '').trim().toLowerCase();
+  const statusF = $('hist-filter')?.value || 'all';
+  const sortBy = $('hist-sort')?.value || 'newest';
+
+  let list = _histSessions.filter((s) => {
+    const title = (s.title || s.source_url || s.source_path || '').toLowerCase();
+    if (q && !title.includes(q)) return false;
+    if (statusF === 'done' && s.stage !== 'done') return false;
+    if (statusF === 'error' && s.stage !== 'error' && s.stage !== 'cancelled') return false;
+    if (statusF === 'running' && (s.stage === 'done' || s.stage === 'error' || s.stage === 'cancelled')) return false;
+    return true;
+  });
+
+  list = [...list].sort((a, b) => {
+    if (sortBy === 'oldest') return (a.created_at || '').localeCompare(b.created_at || '');
+    if (sortBy === 'name') return (a.title || '').localeCompare(b.title || '');
+    if (sortBy === 'clips') return (b.done_count || 0) - (a.done_count || 0);
+    return (b.created_at || '').localeCompare(a.created_at || '');
+  });
+
+  if (!list.length) {
+    box.append(el('div', { class: 'empty' }, el('p', {}, _histSessions.length ? 'Tidak ada proyek yang cocok dengan filter.' : 'Belum ada proyek. Mulai dari AI Clip Studio.')));
     return;
   }
-  for (const s of r.sessions) {
+
+  for (const s of list) {
     const img = s.cover_clip
-      ? el('img', { class: 'thumb', src: media(`/clips/${s.cover_clip}/thumb`), alt: '' })
+      ? el('img', { class: 'thumb', src: media(`/clips/${s.cover_clip}/thumb`), alt: '', loading: 'lazy' })
       : el('div', { class: 'thumb' });
     const del = el('button', {
       class: 'ghost sm', 'aria-label': 'Hapus sesi',
@@ -232,11 +255,35 @@ export async function loadHistory() {
     },
     img,
     el('div', { class: 'meta' },
-      el('div', { class: 't' }, s.title || s.source_url || s.source_path || 'Tanpa judul'),
+      el('div', { class: 't clamp1' }, s.title || s.source_url || s.source_path || 'Tanpa judul'),
       el('div', { class: 'hint' }, [when, s.duration_s ? `video ${fmtDur(s.duration_s)}` : null].filter(Boolean).join(' · '))),
-    statusChip(s),
-    del));
+    el('div', { class: 'item-foot' }, statusChip(s), del)));
   }
+}
+
+export async function loadHistory() {
+  if (!_histBound) {
+    _histBound = true;
+    $('hist-search')?.addEventListener('input', renderHistoryItems);
+    $('hist-filter')?.addEventListener('change', renderHistoryItems);
+    $('hist-sort')?.addEventListener('change', renderHistoryItems);
+    $('hist-view-grid')?.addEventListener('click', () => {
+      $('history-list')?.classList.add('proj-grid');
+      $('hist-view-grid')?.classList.add('on');
+      $('hist-view-list')?.classList.remove('on');
+    });
+    $('hist-view-list')?.addEventListener('click', () => {
+      $('history-list')?.classList.remove('proj-grid');
+      $('hist-view-list')?.classList.add('on');
+      $('hist-view-grid')?.classList.remove('on');
+    });
+  }
+  const box = $('history-list');
+  box.innerHTML = '';
+  let r;
+  try { r = await api('/sessions'); } catch (e) { return toast(e.message, true); }
+  _histSessions = r.sessions || [];
+  renderHistoryItems();
 }
 
 $('back').onclick = () => hooks.show('history');
