@@ -131,6 +131,9 @@ fi
 if [[ -d "$root/backend/autoclipper" ]]; then
   cp -R "$root/backend/autoclipper" "$engine/backend/autoclipper"
 fi
+if [[ -d "$root/backend/voice_studio" ]]; then
+  cp -R "$root/backend/voice_studio" "$engine/backend/voice_studio"
+fi
 
 # 8. uji import dengan interpreter yang akan dibundel.
 "$py" -c "import fastapi, uvicorn, yt_dlp, cv2, keyring, numpy, faster_whisper, ctranslate2; print('imports ok', cv2.__version__, yt_dlp.version.__version__)"

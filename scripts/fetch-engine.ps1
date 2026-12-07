@@ -95,6 +95,9 @@ if (Test-Path "$root\backend\quote_video") {
 if (Test-Path "$root\backend\autoclipper") {
   Copy-Item "$root\backend\autoclipper" "$engine\backend\autoclipper" -Recurse -Force
 }
+if (Test-Path "$root\backend\voice_studio") {
+  Copy-Item "$root\backend\voice_studio" "$engine\backend\voice_studio" -Recurse -Force
+}
 
 # 7. uji cepat: import semua paket dengan python yang akan dibundel
 & "$engine\python\python.exe" -c "import fastapi, uvicorn, yt_dlp, cv2, keyring, numpy, faster_whisper, ctranslate2; print('imports ok', cv2.__version__, yt_dlp.version.__version__)"
