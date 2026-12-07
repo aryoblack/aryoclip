@@ -750,6 +750,38 @@ input:focus, select:focus, textarea:focus {
   animation: shimmer 1.4s infinite;
   border-radius: 8px;
 }
+
+/* Global Responsive Modal (desktop + laptop + tablet + mobile) */
+.modal-backdrop {
+  z-index: 120 !important;
+  padding: 18px 16px !important;
+  overflow-y: auto;
+  background: rgba(3, 7, 14, 0.76) !important;
+  backdrop-filter: blur(4px);
+}
+.modal-backdrop:not(.hidden) {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.modal-card {
+  width: min(560px, 100%) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  margin: auto;
+  background: var(--surface) !important;
+  border: 1px solid var(--line-2) !important;
+  border-radius: var(--r-lg) !important;
+  box-shadow: var(--specular), var(--shadow-lg) !important;
+}
+#yt-upload-modal .modal-card {
+  width: min(580px, 100%) !important;
+}
+#yt-up-publish-at,
+#yt-up-privacy {
+  max-width: 100%;
+}
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
