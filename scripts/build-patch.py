@@ -11,7 +11,7 @@ from pathlib import Path
 
 # Naikkan nilai ini HANYA bila rilis butuh update mesin inti (Electron, electron/main.js,
 # versi Python, FFmpeg/Deno/YuNet, atau paket baru di backend/requirements.txt).
-MIN_SHELL_VERSION = "1.6.6"
+MIN_SHELL_VERSION = "1.6.7"
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"

@@ -4,6 +4,7 @@ Hanya listen di 127.0.0.1 (desktop). Setiap request wajib membawa token sesi
 (header X-AryoClip-Token / X-Klipku-Token, atau query ?t= untuk tag <video>/<img>).
 """
 import argparse
+import os
 import secrets
 import sys
 from pathlib import Path

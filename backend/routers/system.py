@@ -12,7 +12,7 @@ from server_util import first_line, run
 
 router = APIRouter(tags=["System"])
 
-VERSION = "1.6.0"
+VERSION = config.SHELL_VERSION or "1.6.7"
 
 
 @router.get("/health")
